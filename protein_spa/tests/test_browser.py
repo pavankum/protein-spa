@@ -59,8 +59,8 @@ def shot(page, name):
 
 
 def test_gui_end_to_end(browser, md_fixture, tmp_path):
-    from spa_viz.backend import Backend
-    from spa_viz.gui import GuiServer
+    from protein_spa.viz.backend import Backend
+    from protein_spa.viz.gui import GuiServer
 
     top, dcd = md_fixture
     backend = Backend(roots=[REPO, top.parent], output_root=tmp_path / "out",
@@ -142,9 +142,9 @@ HOST_PAGE = """<!doctype html><html><body style="margin:0">
 
 def test_mcp_app_in_a_simulated_host(browser, tmp_path):
     """The MCP App page, rendered in a sandboxed iframe, talks to the server only via host postMessage."""
-    from spa_viz.backend import Backend
-    from spa_viz.mcp_server import SpaMcp
-    from spa_viz.pages import render_page
+    from protein_spa.viz.backend import Backend
+    from protein_spa.viz.mcp_server import SpaMcp
+    from protein_spa.viz.pages import render_page
 
     app = SpaMcp(Backend(roots=[REPO], output_root=tmp_path / "out"))
     calls = []

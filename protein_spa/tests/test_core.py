@@ -9,12 +9,12 @@ import numpy as np
 import pytest
 
 from conftest import EIGHT_J01, PIAS1, SIX_V01, need
-from spa_viz.analysis import analyze_trajectory
-from spa_viz.export import export_viewer_page
-from spa_viz.preview import _pymol_executable, render_structure_preview
-from spa_viz.review import list_visual_reviews, register_visual_review
-from spa_viz.triage import triage_structure
-from spa_viz.view import StructureView
+from protein_spa.viz.analysis import analyze_trajectory
+from protein_spa.viz.export import export_viewer_page
+from protein_spa.viz.preview import _pymol_executable, render_structure_preview
+from protein_spa.viz.review import list_visual_reviews, register_visual_review
+from protein_spa.viz.triage import triage_structure
+from protein_spa.viz.view import StructureView
 
 
 # ---------------------------------------------------------------------- triage
@@ -159,9 +159,9 @@ def test_cli_triage_json_is_clean(md_fixture):
     import sys
 
     top, dcd = md_fixture
-    run = subprocess.run([sys.executable, "-m", "spa_viz", "export", str(top), "--traj", str(dcd), "--max-frames", "2",
+    run = subprocess.run([sys.executable, "-m", "protein_spa.viz", "export", str(top), "--traj", str(dcd), "--max-frames", "2",
                           "--output", str(Path(top).parent / "cli")], capture_output=True, text=True,
-                         cwd=Path(__file__).resolve().parents[1])
+                         cwd=Path(__file__).resolve().parents[2])
     assert run.returncode == 0, run.stderr
     assert json.loads(run.stdout)["frames"] == 2          # DCD reader chatter must not reach stdout
 

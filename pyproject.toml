@@ -25,13 +25,14 @@ test = ["pytest>=8", "playwright>=1.45"]
 
 [project.scripts]
 protein-spa = "protein_spa.cli:main"
-spa-viz = "spa_viz.__main__:main"
+spa-viz = "protein_spa.viz.__main__:main"
 
 [tool.setuptools]
-packages = ["protein_spa", "spa_viz"]
+packages = ["protein_spa", "protein_spa.viz"]
 
 [tool.setuptools.package-data]
-spa_viz = ["assets/gui/*"]
+"protein_spa.viz" = ["assets/gui/*"]
+"protein_spa" = ["data/*.json"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["protein_spa/tests"]

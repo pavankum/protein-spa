@@ -13,7 +13,7 @@ from __future__ import annotations
 import html
 import json
 
-from spa_viz._util import ASSETS, MOLSTAR_CSS, MOLSTAR_CSS_SRI, MOLSTAR_JS, MOLSTAR_JS_SRI
+from protein_spa.viz._util import ASSETS, MOLSTAR_CSS, MOLSTAR_CSS_SRI, MOLSTAR_JS, MOLSTAR_JS_SRI
 
 MODES = ("http", "mcp-app", "static")
 

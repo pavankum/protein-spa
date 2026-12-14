@@ -21,8 +21,8 @@ from pathlib import Path
 
 import numpy as np
 
-from spa_viz._util import signature
-from spa_viz.triage import AMINO, LIPIDS, NUCLEIC, WATER, read_pdb
+from protein_spa.viz._util import signature
+from protein_spa.viz.triage import AMINO, LIPIDS, NUCLEIC, WATER, read_pdb
 
 
 def _one_conformer(atoms: dict) -> np.ndarray:

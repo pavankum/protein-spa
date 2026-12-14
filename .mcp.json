@@ -2,7 +2,7 @@
   "mcpServers": {
     "protein-spa": {
       "command": "${SPA_VIZ_PYTHON:-python}",
-      "args": ["-m", "spa_viz", "mcp"],
+      "args": ["-m", "protein_spa.viz", "mcp"],
       "env": {
         "SPA_VIZ_OUTPUT": "${SPA_VIZ_OUTPUT:-spa_viz_output}"
       }

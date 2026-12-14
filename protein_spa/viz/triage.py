@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from spa_viz._util import error
+from protein_spa.viz._util import error
 
 STANDARD_HEAVY = {
     "ALA": 5, "ARG": 11, "ASN": 8, "ASP": 8, "CYS": 6, "GLN": 9, "GLU": 9, "GLY": 4,

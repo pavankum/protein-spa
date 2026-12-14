@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from spa_viz._util import default_output_dir, error, now_iso, sanitize_name, write_json
+from protein_spa.viz._util import default_output_dir, error, now_iso, sanitize_name, write_json
 
 STYLES = ("overview", "confidence", "finding", "ligand_site", "system_box")
 VIEWS = ("front", "side", "top")
@@ -180,7 +180,7 @@ def render_structure_preview(structure_file: str, style: str = "overview", views
     if bad or not views:
         return error("preview_view_unsupported", f"Unknown views {bad}", hints=[f"Use any of {VIEWS}"])
     if finding_id and atoms is None:
-        from spa_viz.triage import triage_structure
+        from protein_spa.viz.triage import triage_structure
 
         tri = triage_structure(str(path))
         match = [f for f in tri.get("findings", []) if f["id"] == finding_id]
@@ -199,12 +199,12 @@ def render_structure_preview(structure_file: str, style: str = "overview", views
                      hints=["Install pymol-open-source in this env, or set SPA_VIZ_PYMOL=/path/to/pymol."])
     confidence = "bfactor"
     if style == "confidence":
-        from spa_viz.triage import triage_structure
+        from protein_spa.viz.triage import triage_structure
 
         if path.suffix.lower() in (".pdb", ".ent"):
             tri = triage_structure(str(path))
             confidence = tri.get("confidence", {}).get("kind", "bfactor") if tri.get("success") else "bfactor"
-    from spa_viz.triage import LIPIDS
+    from protein_spa.viz.triage import LIPIDS
 
     out_dir = Path(output_dir).expanduser().resolve() if output_dir else default_output_dir("previews")
     out_dir.mkdir(parents=True, exist_ok=True)

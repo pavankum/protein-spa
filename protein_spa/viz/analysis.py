@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from spa_viz._util import default_output_dir, error, now_iso, sanitize_name, write_json
+from protein_spa.viz._util import default_output_dir, error, now_iso, sanitize_name, write_json
 
 
 def analyze_trajectory(structure_file: str, trajectory_file: str, align_selection: str = "backbone",

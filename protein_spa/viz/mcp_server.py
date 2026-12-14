@@ -18,9 +18,9 @@ from pathlib import Path
 
 import anyio
 
-from spa_viz import __version__
-from spa_viz.backend import Backend
-from spa_viz.pages import render_page
+from protein_spa.viz import __version__
+from protein_spa.viz.backend import Backend
+from protein_spa.viz.pages import render_page
 
 UI_URI = "ui://protein-spa/viewer.html"
 UI_MIME = "text/html;profile=mcp-app"
@@ -52,8 +52,8 @@ TRAJ = {"type": "string", "description": "Path to a .dcd trajectory matching the
 def tool_specs():
     from mcp import types
 
-    from spa_viz.preview import STYLES, VIEWS
-    from spa_viz.review import REVIEWERS, VERDICTS
+    from protein_spa.viz.preview import STYLES, VIEWS
+    from protein_spa.viz.review import REVIEWERS, VERDICTS
 
     ro = types.ToolAnnotations(readOnlyHint=True, openWorldHint=False)
     writes = types.ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False)
@@ -159,12 +159,12 @@ class SpaMcp:
         from mcp import types
 
         if name == "triage_structure":
-            from spa_viz.triage import triage_structure
+            from protein_spa.viz.triage import triage_structure
 
             return compact_triage(triage_structure(a["structure_file"]), int(a.get("max_findings", 60)),
                                   bool(a.get("include_atoms", False)))
         if name == "render_structure_preview":
-            from spa_viz.preview import render_structure_preview
+            from protein_spa.viz.preview import render_structure_preview
 
             opts = {k: a[k] for k in ("style", "views", "finding_id", "atoms", "width", "height") if k in a}
             opts.setdefault("width", 1000)
@@ -178,17 +178,17 @@ class SpaMcp:
                                                      data=base64.b64encode(Path(png).read_bytes()).decode()))
             return blocks, res
         if name == "register_visual_review":
-            from spa_viz.review import register_visual_review
+            from protein_spa.viz.review import register_visual_review
 
             a = dict(a)
             a.setdefault("output_dir", str(self.backend.out("reviews")))
             return register_visual_review(**a)
         if name == "list_visual_reviews":
-            from spa_viz.review import list_visual_reviews
+            from protein_spa.viz.review import list_visual_reviews
 
             return list_visual_reviews(a.get("output_dir") or str(self.backend.out("reviews")), a.get("structure_file"))
         if name == "analyze_trajectory":
-            from spa_viz.analysis import analyze_trajectory
+            from protein_spa.viz.analysis import analyze_trajectory
 
             a = dict(a)
             a.setdefault("output_dir", str(self.backend.out("analysis")))
@@ -196,7 +196,7 @@ class SpaMcp:
             res.pop("series", None)
             return res
         if name == "export_viewer_page":
-            from spa_viz.export import export_viewer_page
+            from protein_spa.viz.export import export_viewer_page
 
             a = dict(a)
             a.setdefault("output_dir", str(self.backend.out("exports")))
@@ -224,7 +224,7 @@ class SpaMcp:
         raise ValueError(f"Unknown tool {name}")
 
     def open_gui(self, a: dict) -> dict:
-        from spa_viz.gui import GuiServer, tunnel_hint
+        from protein_spa.viz.gui import GuiServer, tunnel_hint
 
         if a.get("structure_file"):
             self.backend.initial = {"structure_file": str(Path(a["structure_file"]).expanduser().resolve()),

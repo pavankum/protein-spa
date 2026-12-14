@@ -13,7 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from spa_viz._util import default_output_dir, error, now_iso, sanitize_name, write_json
+from protein_spa.viz._util import default_output_dir, error, now_iso, sanitize_name, write_json
 
 VERDICTS = ("looks_ok", "needs_attention", "blocked", "not_reviewed")
 REVIEWERS = ("human", "multimodal_llm", "not_available")

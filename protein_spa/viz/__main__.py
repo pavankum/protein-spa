@@ -82,7 +82,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.command in ("gui", "mcp"):
         return _serve(args)
-    from spa_viz._util import stdout_to_stderr
+    from protein_spa.viz._util import stdout_to_stderr
 
     with stdout_to_stderr():
         result = _run(args)
@@ -92,8 +92,8 @@ def main(argv=None) -> int:
 def _serve(args) -> int:
 
     if args.command == "gui":
-        from spa_viz.backend import Backend
-        from spa_viz.gui import GuiServer, tunnel_hint
+        from protein_spa.viz.backend import Backend
+        from protein_spa.viz.gui import GuiServer, tunnel_hint
 
         roots = _roots(args)
         initial = None
@@ -118,8 +118,8 @@ def _serve(args) -> int:
         return 0
 
     if args.command == "mcp":
-        from spa_viz.backend import Backend
-        from spa_viz.mcp_server import run_stdio
+        from protein_spa.viz.backend import Backend
+        from protein_spa.viz.mcp_server import run_stdio
 
         run_stdio(Backend(roots=_roots(args), output_root=args.output))
         return 0
@@ -129,20 +129,20 @@ def _serve(args) -> int:
 
 def _run(args) -> dict:
     if args.command == "triage":
-        from spa_viz.mcp_server import compact_triage
-        from spa_viz.triage import triage_structure
+        from protein_spa.viz.mcp_server import compact_triage
+        from protein_spa.viz.triage import triage_structure
 
         result = triage_structure(args.structure)
         return result if args.full else compact_triage(result, args.max_findings)
 
     if args.command == "preview":
-        from spa_viz.preview import render_structure_preview
+        from protein_spa.viz.preview import render_structure_preview
 
         return render_structure_preview(args.structure, style=args.style, views=args.views,
                                                finding_id=args.finding, output_dir=args.output)
 
     if args.command == "review":
-        from spa_viz.review import register_visual_review
+        from protein_spa.viz.review import register_visual_review
 
         checks = dict(c.split("=", 1) for c in args.check)
         return register_visual_review(args.image, verdict=args.verdict, reviewer=args.reviewer,
@@ -150,7 +150,7 @@ def _run(args) -> dict:
                                              structure_file=args.structure, output_dir=args.output)
 
     if args.command == "analyze":
-        from spa_viz.analysis import analyze_trajectory
+        from protein_spa.viz.analysis import analyze_trajectory
 
         result = analyze_trajectory(args.structure, args.trajectory, align_selection=args.align,
                                     rmsf_selection=args.rmsf, timestep_ps=args.timestep_ps, output_dir=args.output)
@@ -158,7 +158,7 @@ def _run(args) -> dict:
         return result
 
     if args.command == "export":
-        from spa_viz.export import export_viewer_page
+        from protein_spa.viz.export import export_viewer_page
 
         return export_viewer_page(args.structure, args.traj, output_dir=args.output, title=args.title,
                                          max_frames=args.max_frames, max_bytes=int(args.max_mb * 1e6))

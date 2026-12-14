@@ -1,9 +1,9 @@
-"""Build a tiny solvated MD fixture (topology PDB + DCD) for spa_viz tests.
+"""Build a tiny solvated MD fixture (topology PDB + DCD) for the protein_spa.viz tests.
 
 PIAS1 SAP domain (AlphaFold model residues 1-65, pLDDT ~90), hydrogens added
 at pH 7, TIP3P box with 0.15 M NaCl, minimised, then 20 frames of NVT MD.
 This is a test fixture, not a prepared system: no protonation review, no
-equilibration protocol. Usage: python tests/make_md_fixture.py OUTDIR
+equilibration protocol. Usage: python protein_spa/tests/make_md_fixture.py OUTDIR
 """
 
 import sys
@@ -14,7 +14,7 @@ import openmm.app as app
 import openmm.unit as u
 from pdbfixer import PDBFixer
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]  # repository root
 SOURCE = ROOT / "AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb"
 
 
@@ -51,4 +51,4 @@ def main(outdir: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "tests/_fixtures")
+    main(sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).with_name("_fixtures")))

@@ -20,8 +20,8 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-from spa_viz.backend import Backend
-from spa_viz.pages import render_page
+from protein_spa.viz.backend import Backend
+from protein_spa.viz.pages import render_page
 
 CDN = "https://cdn.jsdelivr.net"
 # Mol* 5.x evaluates strings while it initialises, so script-src needs 'unsafe-eval'.

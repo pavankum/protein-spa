@@ -21,8 +21,8 @@ import urllib.request
 from collections import OrderedDict
 from pathlib import Path
 
-from spa_viz import __version__
-from spa_viz._util import MOLSTAR_VERSION, error
+from protein_spa.viz import __version__
+from protein_spa.viz._util import MOLSTAR_VERSION, error
 
 STRUCTURE_SUFFIXES = {".pdb", ".ent"}
 TRAJECTORY_SUFFIXES = {".dcd"}
@@ -115,7 +115,7 @@ class Backend:
 
     # ------------------------------------------------------------------ operations
     def op_config(self) -> dict:
-        from spa_viz.review import DEFAULT_CHECKS
+        from protein_spa.viz.review import DEFAULT_CHECKS
 
         return {"success": True, "version": __version__, "molstar": MOLSTAR_VERSION,
                 "start_dir": str(self.roots[0]), "roots": [str(r) for r in self.roots],
@@ -143,8 +143,8 @@ class Backend:
 
     def op_open(self, structure_file: str, trajectory_file: str | None = None, hide_solvent: bool | None = None,
                 wrap: bool | None = None, superpose: bool = False, max_frames: int = 500) -> dict:
-        from spa_viz.triage import triage_structure
-        from spa_viz.view import StructureView
+        from protein_spa.viz.triage import triage_structure
+        from protein_spa.viz.view import StructureView
 
         pdb = self._readable(structure_file, STRUCTURE_SUFFIXES, "structure_file")
         dcd = self._readable(trajectory_file, TRAJECTORY_SUFFIXES, "trajectory_file") if trajectory_file else None
@@ -199,7 +199,7 @@ class Backend:
 
     def op_preview(self, sid: str, style: str = "overview", views=None, finding_id: str | None = None,
                    width: int = 1200, height: int = 900) -> dict:
-        from spa_viz.preview import render_structure_preview
+        from protein_spa.viz.preview import render_structure_preview
 
         s = self.session(sid)
         atoms = None
@@ -213,19 +213,19 @@ class Backend:
                                         finding_id=finding_id)
 
     def op_review(self, sid: str, image_path: str | None = None, **fields) -> dict:
-        from spa_viz.review import register_visual_review
+        from protein_spa.viz.review import register_visual_review
 
         s = self.session(sid)
         image = str(self.output_file(image_path)[0]) if image_path else None
         return register_visual_review(image, structure_file=str(s.view.pdb), output_dir=str(self.out("reviews")), **fields)
 
     def op_reviews(self, sid: str) -> dict:
-        from spa_viz.review import list_visual_reviews
+        from protein_spa.viz.review import list_visual_reviews
 
         return list_visual_reviews(str(self.out("reviews")), structure_file=str(self.session(sid).view.pdb))
 
     def op_analysis(self, sid: str, align_selection: str = "backbone", rmsf_selection: str = "name CA") -> dict:
-        from spa_viz.analysis import analyze_trajectory
+        from protein_spa.viz.analysis import analyze_trajectory
 
         s = self.session(sid)
         if not s.view.dcd:
@@ -234,7 +234,7 @@ class Backend:
                                   rmsf_selection=rmsf_selection, output_dir=str(self.out("analysis")))
 
     def op_export(self, sid: str, max_frames: int = 200, max_bytes: int = 8_000_000, title: str | None = None) -> dict:
-        from spa_viz.export import export_viewer_page
+        from protein_spa.viz.export import export_viewer_page
 
         s = self.session(sid)
         with s.lock:

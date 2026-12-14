@@ -13,8 +13,8 @@ import anyio
 import pytest
 
 from conftest import PIAS1, REPO, need
-from spa_viz.backend import Backend
-from spa_viz.gui import GuiServer
+from protein_spa.viz.backend import Backend
+from protein_spa.viz.gui import GuiServer
 
 
 # ---------------------------------------------------------------------- backend
@@ -108,7 +108,7 @@ def test_mcp_stdio_protocol(md_fixture, tmp_path):
 
     top, dcd = md_fixture
     env = {**os.environ, "SPA_VIZ_OUTPUT": str(tmp_path / "out"), "PYTHONPATH": str(REPO)}
-    params = StdioServerParameters(command=sys.executable, args=["-m", "spa_viz", "mcp", "--root", str(REPO),
+    params = StdioServerParameters(command=sys.executable, args=["-m", "protein_spa.viz", "mcp", "--root", str(REPO),
                                                                  "--root", str(top.parent)], env=env, cwd=str(REPO))
 
     async def scenario():
@@ -135,7 +135,7 @@ def test_mcp_stdio_protocol(md_fixture, tmp_path):
                 assert "atoms" not in body["findings"][0] and "per_residue" not in body["confidence"]
 
                 if tools.get("render_structure_preview"):
-                    from spa_viz.preview import _pymol_executable
+                    from protein_spa.viz.preview import _pymol_executable
 
                     if _pymol_executable():
                         prev = await session.call_tool("render_structure_preview", {
@@ -162,7 +162,7 @@ def test_mcp_stdio_protocol(md_fixture, tmp_path):
 
 
 def test_open_gui_tool(tmp_path):
-    from spa_viz.mcp_server import SpaMcp
+    from protein_spa.viz.mcp_server import SpaMcp
 
     app = SpaMcp(Backend(roots=[REPO], output_root=tmp_path / "out"))
     first = app.call("open_gui", {"structure_file": str(need(PIAS1)), "port": 0})

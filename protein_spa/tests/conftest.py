@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]  # repository root
 PDB_TESTS = REPO / "AI-hackathon-resources" / "pdb_tests"
 PIAS1 = PDB_TESTS / "PIAS1" / "AF-O75925-F1-model_v6.pdb"
 SIX_V01 = PDB_TESTS / "6v01" / "6V01.pdb"
@@ -39,6 +39,6 @@ def md_fixture(tmp_path_factory):
         pytest.skip("openmm/pdbfixer not installed; cannot build the MD fixture")
     out = tmp_path_factory.mktemp("md")
     need(PIAS1)
-    subprocess.run([sys.executable, str(REPO / "tests" / "make_md_fixture.py"), str(out)],
+    subprocess.run([sys.executable, str(Path(__file__).with_name("make_md_fixture.py")), str(out)],
                    check=True, capture_output=True)
     return out / "sap_topology.pdb", out / "sap_traj.dcd"

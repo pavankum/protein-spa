@@ -8,7 +8,7 @@ __pycache__/
 
 # Structure-review outputs and test fixtures (spa_viz)
 spa_viz_output/
-tests/_fixtures/
+protein_spa/tests/_fixtures/
 
 # Never commit licence files (OpenEye is found through OE_LICENSE)
 *oe_license*

@@ -14,9 +14,9 @@ from pathlib import Path
 
 import numpy as np
 
-from spa_viz import __version__
-from spa_viz._util import MOLSTAR_VERSION, default_output_dir, error, now_iso, sanitize_name
-from spa_viz.pages import render_page
+from protein_spa.viz import __version__
+from protein_spa.viz._util import MOLSTAR_VERSION, default_output_dir, error, now_iso, sanitize_name
+from protein_spa.viz.pages import render_page
 
 
 def _pack(raw: bytes) -> str:
@@ -37,8 +37,8 @@ def export_viewer_page(structure_file: str, trajectory_file: str | None = None, 
     are kept (the first frame always is). Returns the file path, its size and
     which source frames were included.
     """
-    from spa_viz.triage import triage_structure
-    from spa_viz.view import StructureView
+    from protein_spa.viz.triage import triage_structure
+    from protein_spa.viz.view import StructureView
 
     if type(max_frames) is not int or max_frames < 1:
         return error("export_max_frames_invalid", "max_frames must be a positive integer")
