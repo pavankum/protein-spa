@@ -16,9 +16,17 @@ dependencies:
   - openff-amber-ff-ports       # ff14sb_off_impropers (OpenFF port of Amber ff14SB)
   - openff-nagl-models          # AM1-BCC-like ligand charges when OpenEye/AmberTools are absent
   # - ambertools                # optional: AM1-BCC charges without OpenEye
+  # Structure review (spa_viz): triage, Mol* GUI, MCP server, previews and analysis
+  - mdtraj
+  - matplotlib
+  - anyio
+  - pymol-open-source           # PyMOL previews (render_structure_preview)
   - pytest
   - pip
   - pip:
       # OpenEye Spruce backend (optional). Needs a licence; point OE_LICENSE at it.
       - --extra-index-url https://pypi.anaconda.org/OpenEye/simple
       - openeye-toolkits
+      - mcp==1.30.0             # the low-level server API used by spa_viz changed in mcp 2.x
+      - playwright              # spa_viz browser tests only
+      - -e .

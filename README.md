@@ -39,3 +39,17 @@ Without an OpenEye licence, the open-source backend (PDBFixer and OpenMM) is use
 | `<name>_interchange.json` | The OpenFF Interchange; reload it with `Interchange.model_validate_json` |
 | `<name>_openmm_system.xml`, `<name>.top`, `<name>.prmtop`, … | Engine files for each engine named in `--engines` |
 | `<name>_prep_report.json` | Every decision, the input checksum, the options and the software versions |
+
+## Structure review tools (`spa_viz`)
+
+A browser GUI, an MCP server and an MCP App for looking at structures before and during preparation:
+triage findings tied to the [protein preparation checklist](protein_prep_checklist.pdf), a Mol* viewer
+with pLDDT/B-factor colouring and trajectory playback, PyMOL previews, visual-review records,
+RMSD/Rg/RMSF checks and standalone HTML export.
+
+```bash
+spa-viz gui AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb   # prints a 127.0.0.1 URL
+```
+
+Both tools share the `protein-spa` environment above. See [spa_viz/README.md](spa_viz/README.md)
+for the MCP setup, CLI, security model and limitations.

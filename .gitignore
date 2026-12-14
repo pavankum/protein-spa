@@ -6,6 +6,10 @@ __pycache__/
 # Run outputs (protein-spa prep writes <name>_prep/ by default)
 *_prep/
 
+# Structure-review outputs and test fixtures (spa_viz)
+spa_viz_output/
+tests/_fixtures/
+
 # Never commit licence files (OpenEye is found through OE_LICENSE)
 *oe_license*
 *.lic
