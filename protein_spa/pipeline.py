@@ -22,7 +22,7 @@ from . import assess, clean, components, ligand, parametrize, protonation, sourc
 from .build_openmm import OpenMMBackend, build_loops, subset
 from .caps import detect_caps
 from .changelog import ChangeLog, Checklist, dump_json
-from .chem import AMBER_VARIANTS, CAPS, FF_IONS, ION_CHARGE, STATE_WORDS, WATER
+from .chem import AMBIGUOUS_EXCIPIENTS, AMBER_VARIANTS, CAPS, FF_IONS, ION_CHARGE, STATE_WORDS, WATER
 from .finalize import (detect_flips, detect_states, normalise, order_and_segment, pdb_text,
                        snapshot_flippable)
 from .structure import coords, is_protein_residue, res_label
@@ -317,7 +317,7 @@ def _part_one(opts, meta, sel, comps, checklist, log) -> None:
                       "Recorded: " + ", ".join(cond) + ("" if opts.salt_mM is not None else
                                                         "; salt not given (needed at solvation)."))
     judgement = [c for c in comps if c.kind in ("other_ligand", "cofactor", "glycan", "lipid")
-                 or (c.kind == "excipient" and c.resname in components.AMBIGUOUS_EXCIPIENTS)]
+                 or (c.kind == "excipient" and c.resname in AMBIGUOUS_EXCIPIENTS)]
     checklist.set("I.4", "REVIEW" if judgement else "PASS",
                   f"{len(comps)} non-polymer groups classified with a stated reason (see change log)" +
                   (f"; judgement needed for {', '.join(sorted({c.resname for c in judgement}))}." if judgement
@@ -507,6 +507,11 @@ def _parametrize(final, ligchem, charge, opts, outdir, name, log, checklist):
         salt_mM=opts.salt_mM, salt_method=opts.salt_method, ion_min_distance=opts.ion_min_distance,
         ligand_ff=opts.ligand_ff, protein_ff=opts.protein_ff, charge_method=opts.charge_method, seed=opts.seed,
         neutralize=opts.neutralize, cation=opts.cation, anion=opts.anion, box_size_nm=opts.box_size_nm)
+    if not charge.get("valid", True):
+        log.review("Not parametrized: the ff14SB template check failed, so the net charge is unknown and the "
+                   "ion counts would be wrong; fix the residues listed above first", ("V.1", "V.6"))
+        checklist.set("V.6", "ACTION", "No parameters: the ff14SB template check failed.")
+        return None
     if charge["unknown"]:
         log.review("Not parametrized: components without defined chemistry remain ("
                    + ", ".join(charge["unknown"]) + "); remove them or supply their chemistry", ("V.3",))
@@ -704,11 +709,14 @@ def _net_charge(ffres, ligchem, comps) -> dict:
                 total += q
                 parts.append(f"{c.label} {q:+d}")
     text = f"{total:+.0f}"
+    valid = ffres.get("charge") is not None
     if parts:
         text += f" ({'; '.join(parts)})"
     if unknown:
         text += f"; excludes {', '.join(unknown)} (no defined chemistry)"
-    return {"total": round(total, 3), "text": text, "unknown": unknown}
+    if not valid:
+        text += "; protein charge unknown because the ff14SB check failed"
+    return {"total": round(total, 3), "text": text, "unknown": unknown, "valid": valid}
 
 
 def _log_validation(ffres, clash_list, dups, ligchem, comps, opts, log, checklist) -> None:

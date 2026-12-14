@@ -1,6 +1,7 @@
 name: protein-spa
 channels:
   - conda-forge
+  - openeye
 dependencies:
   - python=3.12
   - numpy
@@ -22,11 +23,9 @@ dependencies:
   - anyio
   - pymol-open-source           # PyMOL previews (render_structure_preview)
   - pytest
+  - openeye-toolkits
   - pip
   - pip:
-      # OpenEye Spruce backend (optional). Needs a licence; point OE_LICENSE at it.
-      - --extra-index-url https://pypi.anaconda.org/OpenEye/simple
-      - openeye-toolkits
       - mcp==1.30.0             # the low-level server API used by spa_viz changed in mcp 2.x
       - playwright              # spa_viz browser tests only
       - -e .

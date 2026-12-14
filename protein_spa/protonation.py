@@ -45,6 +45,10 @@ def run_propka(pdb_path: Path, pka_file: Path | None = None) -> tuple[dict, str]
     import propka
     import propka.run
 
+    # PROPKA runs from the input's folder, so both paths must not depend on the working directory.
+    pdb_path = Path(pdb_path).resolve()
+    pka_file = Path(pka_file).resolve() if pka_file is not None else None
+
     logging.getLogger("propka").setLevel(logging.ERROR)
     buf = io.StringIO()
     cwd = os.getcwd()

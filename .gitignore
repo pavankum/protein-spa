@@ -13,3 +13,12 @@ protein_spa/tests/_fixtures/
 # Never commit licence files (OpenEye is found through OE_LICENSE)
 *oe_license*
 *.lic
+
+# Large generated files in the saved test results (regenerate with `protein-spa prep 4W53`)
+protein_spa/tests/results/*/input/
+protein_spa/tests/results/*/*_interchange.json
+protein_spa/tests/results/*/*_openmm_system.xml
+protein_spa/tests/results/*/*_openmm.pdb
+protein_spa/tests/results/*/*_system.pdb
+protein_spa/tests/results/*/*.gro
+protein_spa/tests/results/*/*.top
