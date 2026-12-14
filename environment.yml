@@ -9,6 +9,13 @@ dependencies:
   - pdbfixer>=1.9
   - propka>=3.5
   - rdkit
+  # Parametrization and export (OpenFF Interchange stage)
+  - openff-toolkit>=0.19
+  - openff-interchange>=0.5
+  - openff-forcefields          # Sage (ligands, TIP3P water, ions)
+  - openff-amber-ff-ports       # ff14sb_off_impropers (OpenFF port of Amber ff14SB)
+  - openff-nagl-models          # AM1-BCC-like ligand charges when OpenEye/AmberTools are absent
+  # - ambertools                # optional: AM1-BCC charges without OpenEye
   - pytest
   - pip
   - pip:
