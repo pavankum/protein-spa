@@ -1,7 +1,7 @@
 """Structure triage for protein preparation review.
 
-Reads the first model of a PDB file with no molecular library (numpy, plus
-scipy when present) and reports what a preparer has to look at before trusting
+Reads the first model of a PDB file with numpy and gemmi (the same parser and
+neighbour search as preparation) and reports what a preparer has to look at before trusting
 the structure: chains and gaps, missing side-chain atoms, alternate locations,
 heavy-atom overlaps, metal sites (including empty Cys/His clusters typical of
 AlphaFold models), disulfides, het groups, and per-residue confidence
@@ -145,31 +145,26 @@ def _atom_label(atoms: dict, i: int) -> str:
     return f"{chain}/{atoms['resname'][i]}{atoms['resseq'][i]}{atoms['icode'][i]}/{atoms['name'][i]}{alt}"
 
 
-def _pairs_within(xyz: np.ndarray, cutoff: float) -> np.ndarray:
-    """Index pairs (i<j) closer than cutoff. scipy when available, else a cell grid."""
-    if len(xyz) < 2:
-        return np.empty((0, 2), dtype=int)
-    try:
-        from scipy.spatial import cKDTree
-        return np.array(sorted(cKDTree(xyz).query_pairs(cutoff)), dtype=int).reshape(-1, 2)
-    except ImportError:
-        pass
-    cells = defaultdict(list)
-    keys = np.floor(xyz / cutoff).astype(int)
-    for i, k in enumerate(map(tuple, keys)):
-        cells[k].append(i)
-    pairs = []
-    offsets = [(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)]
-    for k, members in cells.items():
-        for off in offsets:
-            other = cells.get((k[0] + off[0], k[1] + off[1], k[2] + off[2]))
-            if not other:
-                continue
-            for i in members:
-                for j in other:
-                    if i < j and np.sum((xyz[i] - xyz[j]) ** 2) < cutoff * cutoff:
-                        pairs.append((i, j))
-    return np.array(sorted(set(pairs)), dtype=int).reshape(-1, 2)
+def _heavy_overlaps(path, n_atoms: int, cutoff: float):
+    """Non-bonded heavy-atom pairs closer than ``cutoff``: [(distance, index i, index j)], closest first.
+
+    Uses protein_spa.checks.close_contacts, the check preparation uses. Indices are file order in the
+    first model, the order triage reports. Returns None if the two parsers disagree on the atom list.
+    """
+    import gemmi
+
+    from protein_spa.checks import close_contacts
+
+    st = gemmi.read_structure(str(path), merge_chain_parts=False)
+    order, k = {}, 0
+    for ci, chain in enumerate(st[0]):
+        for ri, res in enumerate(chain):
+            for ai in range(len(res)):
+                order[(ci, ri, ai)] = k
+                k += 1
+    if k != n_atoms:
+        return None
+    return [(d, order[a], order[b]) for d, a, b in close_contacts(st, cutoff)]
 
 
 def _sphere(xyz: np.ndarray, indices: list[int]) -> dict:
@@ -314,43 +309,14 @@ def triage_structure(structure_file: str, max_findings_per_category: int = 200) 
                 _finding(findings, xyz, "het", sev, f"{kind}: {_label(r)}", advice, r["atoms"],
                          "I.4, II.12, IV.1", "[D] Hahn §5.1 pp.14-15, §5.1.2 p.16")
 
-    # ---- heavy-atom overlaps
-    heavy_idx = np.flatnonzero(heavy)
-    pairs = _pairs_within(xyz[heavy_idx], CLASH_CUTOFF)
-    pairs = heavy_idx[pairs] if len(pairs) else pairs
+    # ---- heavy-atom overlaps (same check and rules as preparation)
     res_of = np.empty(parsed["n_atoms"], dtype=int)
     for k, r in enumerate(residues):
         res_of[r["atoms"]] = k
-    serial_to_index = {s: i for i, s in enumerate(atoms["serial"])}
-    bonded = set()
-    for a, c in parsed["conect"]:
-        ia, ic = serial_to_index.get(a), serial_to_index.get(c)
-        if ia is not None and ic is not None:
-            bonded.add((min(ia, ic), max(ia, ic)))
-    for (n1, r1, c1, s1), (n2, r2, c2, s2) in parsed["links"]:
-        i1 = name_index.get((c1, s1, "", n1))
-        i2 = name_index.get((c2, s2, "", n2))
-        if i1 is not None and i2 is not None:
-            bonded.add((min(i1, i2), max(i1, i2)))
-    clashes = []
-    for i, j in pairs:
-        i, j = int(i), int(j)
-        ri, rj = res_of[i], res_of[j]
-        if ri == rj or (min(i, j), max(i, j)) in bonded:
-            continue
-        ai, aj = atoms["altloc"][i], atoms["altloc"][j]
-        if ai and aj and ai != aj:
-            continue
-        ni, nj = atoms["name"][i], atoms["name"][j]
-        if ni == "SG" and nj == "SG":
-            continue
-        if atoms["resname"][i] in METALS or atoms["resname"][j] in METALS:
-            continue
-        same_chain = atoms["chain"][i] == atoms["chain"][j]
-        if same_chain and abs(ri - rj) == 1 and (ni in BACKBONE or nj in BACKBONE):
-            continue
-        clashes.append((float(np.linalg.norm(xyz[i] - xyz[j])), i, j))
-    clashes.sort()
+    clashes = _heavy_overlaps(path, parsed["n_atoms"], CLASH_CUTOFF)
+    if clashes is None:
+        warnings.append("Heavy-atom overlap check skipped: the two parsers disagree on the atom list.")
+        clashes = []
     for dist, i, j in clashes[:max_findings_per_category]:
         _finding(findings, xyz, "clash", "action" if dist < SEVERE_CLASH else "review",
                  f"Overlap {dist:.2f} A: {_atom_label(atoms, i)} / {_atom_label(atoms, j)}",

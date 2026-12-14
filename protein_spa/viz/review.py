@@ -13,6 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from protein_spa.util import sha256_file
 from protein_spa.viz._util import default_output_dir, error, now_iso, sanitize_name, write_json
 
 VERDICTS = ("looks_ok", "needs_attention", "blocked", "not_reviewed")
@@ -32,14 +33,6 @@ LIMITATIONS = [
     "Passing visual review is not evidence that preparation is correct (cf. Braun et al. §4.3.1 p.11: "
     "valid-but-unintended systems run without error).",
 ]
-
-
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def register_visual_review(image_path: str | None = None, verdict: str = "not_reviewed",
@@ -94,7 +87,7 @@ def register_visual_review(image_path: str | None = None, verdict: str = "not_re
         path = out_dir / f"{stem}.review{k}.json"
     record = {
         "created_at": now_iso(), "tool": "register_visual_review",
-        "image_path": str(image) if image else None, "image_sha256": _sha256(image) if image else None,
+        "image_path": str(image) if image else None, "image_sha256": sha256_file(image) if image else None,
         "structure_file": str(Path(structure_file).expanduser().resolve()) if structure_file else None,
         "triage_finding_id": triage_finding_id, "reviewer": reviewer, "reviewer_model": reviewer_model,
         "verdict": verdict, "summary": summary, "checks": results,

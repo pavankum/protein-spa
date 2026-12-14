@@ -9,6 +9,7 @@ import numpy as np
 
 from .caps import add_caps as _add_caps
 from .chem import CAPS, WATER
+from .structure import make_atom
 from .structure import is_protein_residue
 
 # Variant names understood by openmm.app.Modeller.addHydrogens.
@@ -34,15 +35,6 @@ def subset(st: gemmi.Structure, keep) -> gemmi.Structure:
 def _pdbfixer(text: str):
     from pdbfixer import PDBFixer
     return PDBFixer(pdbfile=io.StringIO(text))
-
-
-def _atom(name: str, element: str, xyz_nm) -> gemmi.Atom:
-    a = gemmi.Atom()
-    a.name = name
-    a.element = gemmi.Element(element)
-    a.pos = gemmi.Position(*(10.0 * float(v) for v in xyz_nm))
-    a.occ, a.b_iso = 1.0, 0.0
-    return a
 
 
 LOOP_ATTEMPTS = 3
@@ -203,7 +195,7 @@ def _insert(st, g, built, positions) -> None:
         res.seqid = gemmi.SeqId(num, icode)
         used.add((num, icode))
         for atom in r.atoms():
-            res.add_atom(_atom(atom.name, atom.element.symbol, positions[atom.index] / 10.0))
+            res.add_atom(make_atom(atom.name, atom.element.symbol, positions[atom.index], b_iso=0.0))
         chain.add_residue(res, pos_in_chain + 1 + k)
 
 
@@ -234,7 +226,7 @@ class OpenMMBackend:
             present = {a.name for a in res}
             for atom in fres.atoms():
                 if atom.name not in present:
-                    res.add_atom(_atom(atom.name, atom.element.symbol, positions[atom.index]))
+                    res.add_atom(make_atom(atom.name, atom.element.symbol, 10.0 * positions[atom.index], b_iso=0.0))
         return st
 
     def add_caps(self, st: gemmi.Structure, ends) -> gemmi.Structure:

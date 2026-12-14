@@ -13,7 +13,7 @@ import math
 import gemmi
 import numpy as np
 
-from .structure import coords
+from .structure import coords, make_atom
 
 
 def place(a, b, c, bond: float, angle: float, torsion: float) -> np.ndarray:
@@ -44,14 +44,6 @@ def _xyz(res: gemmi.Residue, name: str):
     return None if atom is None else np.array([atom.pos.x, atom.pos.y, atom.pos.z])
 
 
-def _atom(name: str, element: str, xyz) -> gemmi.Atom:
-    a = gemmi.Atom()
-    a.name, a.element = name, gemmi.Element(element)
-    a.pos = gemmi.Position(*map(float, xyz))
-    a.occ, a.b_iso = 1.0, 20.0
-    return a
-
-
 def _free_seqid(chain: gemmi.Chain, num: int) -> gemmi.SeqId:
     used = {(r.seqid.num, r.seqid.icode) for r in chain}
     for icode in " ABCDEFGHIJKLMNOPQRSTUVWXYZ":
@@ -74,8 +66,8 @@ def nme_after(chain: gemmi.Chain, idx: int) -> gemmi.Residue | None:
     cap = gemmi.Residue()
     cap.name, cap.het_flag = "NME", "H"
     cap.seqid = _free_seqid(chain, res.seqid.num + 1)
-    cap.add_atom(_atom("N", "N", n_cap))
-    cap.add_atom(_atom("CH3", "C", ch3))
+    cap.add_atom(make_atom("N", "N", n_cap))
+    cap.add_atom(make_atom("CH3", "C", ch3))
     chain.add_residue(cap, idx + 1)
     return chain[idx + 1]
 
@@ -107,9 +99,9 @@ def ace_before(chain: gemmi.Chain, idx: int, env_xyz: np.ndarray) -> gemmi.Resid
     cap = gemmi.Residue()
     cap.name, cap.het_flag = "ACE", "H"
     cap.seqid = _free_seqid(chain, res.seqid.num - 1)
-    cap.add_atom(_atom("C", "C", c_cap))
-    cap.add_atom(_atom("O", "O", o_cap))
-    cap.add_atom(_atom("CH3", "C", ch3))
+    cap.add_atom(make_atom("C", "C", c_cap))
+    cap.add_atom(make_atom("O", "O", o_cap))
+    cap.add_atom(make_atom("CH3", "C", ch3))
     chain.add_residue(cap, idx)
     return chain[idx]
 

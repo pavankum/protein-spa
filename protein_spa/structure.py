@@ -352,3 +352,12 @@ def protein_residue_count(st: gemmi.Structure) -> int:
 
 def heavy_atom_count(st: gemmi.Structure) -> int:
     return sum(1 for ch in st[0] for r in ch for a in r if not a.is_hydrogen())
+
+
+def make_atom(name: str, element: str, xyz, b_iso: float = 20.0) -> gemmi.Atom:
+    """A new atom at ``xyz`` (Å), full occupancy, with the given B-factor."""
+    a = gemmi.Atom()
+    a.name, a.element = name, gemmi.Element(element)
+    a.pos = gemmi.Position(*map(float, xyz))
+    a.occ, a.b_iso = 1.0, b_iso
+    return a

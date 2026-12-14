@@ -19,6 +19,8 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
+from .util import sha256_file
+
 PDB_ID_RE = re.compile(r"^[0-9][A-Za-z0-9]{3}$")
 _UA = {"User-Agent": "protein-spa"}
 RCSB_ENTRY = "https://files.rcsb.org/download/{id}.cif"
@@ -40,15 +42,7 @@ class Source:
     given: str
 
 
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def _fmt(path: Path) -> str:
+def _file_format(path: Path) -> str:
     name = path.name.lower()
     if name.endswith(".gz"):
         name = name[:-3]
@@ -79,7 +73,7 @@ def resolve(src: str, workdir: Path, offline: bool = False) -> Source:
     if path.exists():
         if path.is_dir():
             raise InputError(f"{src} is a directory, not a structure file")
-        return Source(path.resolve(), None, False, _sha256(path), _fmt(path), src)
+        return Source(path.resolve(), None, False, sha256_file(path), _file_format(path), src)
     if not is_pdb_id(src):
         raise InputError(f"{src!r} is neither an existing file nor a 4-character PDB ID")
     if offline:
@@ -91,7 +85,7 @@ def resolve(src: str, workdir: Path, offline: bool = False) -> Source:
         _download(RCSB_ENTRY.format(id=pdb_id), dest)
     except (urllib.error.URLError, OSError) as exc:
         raise InputError(f"could not download {pdb_id} from the RCSB: {exc}") from exc
-    return Source(dest, pdb_id, True, _sha256(dest), "cif", src)
+    return Source(dest, pdb_id, True, sha256_file(dest), "cif", src)
 
 
 def fetch_validation(pdb_id: str, workdir: Path) -> Path | None:

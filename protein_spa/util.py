@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -40,3 +41,12 @@ def rolled(labels: list[str], limit: int = 8) -> str:
     if len(labels) <= limit:
         return ", ".join(labels)
     return ", ".join(labels[:limit]) + f" and {len(labels) - limit} more (full list in the JSON report)"
+
+
+def sha256_file(path) -> str:
+    """SHA-256 of a file's contents, read in chunks."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
