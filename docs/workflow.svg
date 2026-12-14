@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1345" viewBox="0 0 960 1345" font-family="Helvetica, Arial, sans-serif">
+  <title>protein-spa workflow: from a PDB entry to parametrized MD inputs</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: #f5f7fa; stroke: #9fb3c8; stroke-width: 1.5; }
+    .out { fill: #e8f1fc; stroke: #2b6cb0; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .tile { fill: #ffffff; stroke: #2b6cb0; stroke-width: 1.2; }
+    .note { fill: #fff8e6; stroke: #d69e2e; stroke-width: 1.2; }
+    .flow { stroke: #4b5563; stroke-width: 2.5; fill: none; }
+    .join { stroke: #4b5563; stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
+    .h1 { font-size: 16px; font-weight: bold; fill: #1f3a5f; }
+    .h2 { font-size: 15px; font-weight: bold; fill: #1f3a5f; }
+    .h3 { font-size: 13px; font-weight: bold; fill: #1f2937; }
+    .part { font-size: 12px; font-weight: normal; fill: #6b7280; }
+    .t { font-size: 12.5px; fill: #1f2937; }
+    .s { font-size: 10.5px; fill: #4b5563; }
+    .i { font-size: 12px; font-style: italic; fill: #6b7280; }
+    .v { font-size: 13px; font-weight: bold; fill: #1f3a5f; }
+    .blue { font-size: 12.5px; fill: #1d4f91; }
+  </style>
+  <rect width="960" height="1345" fill="#ffffff"/>
+
+  <!-- Input -->
+  <rect class="box" x="300" y="20" width="360" height="70" rx="8"/>
+  <text class="h2" x="480" y="44" text-anchor="middle">Input</text>
+  <text class="t" x="480" y="64" text-anchor="middle">PDB ID · PDB file · mmCIF file</text>
+  <text class="s" x="480" y="80" text-anchor="middle">entry, validation report and ligand definitions fetched from the RCSB</text>
+  <path class="flow" d="M480,90 V116" marker-end="url(#arrow)"/>
+
+  <!-- 1 Define and assess -->
+  <rect class="box" x="60" y="120" width="840" height="190" rx="8"/>
+  <text class="h1" x="80" y="148">1  Define and assess the system <tspan class="part">  checklist Parts I–II</tspan></text>
+  <text class="h3" x="80" y="176">Select</text>
+  <text class="t" x="80" y="197">• Model, biological assembly and chains</text>
+  <text class="t" x="80" y="216">• Inventory every component: ligand, cofactors,</text>
+  <text class="t" x="80" y="233">   metals, ions, waters, crystallisation additives</text>
+  <text class="t" x="80" y="252">• Keep or remove each, with a stated reason</text>
+  <text class="t" x="80" y="271">• Record the assay pH, salt and temperature</text>
+  <text class="h3" x="490" y="176">Assess the deposited coordinates</text>
+  <text class="t" x="490" y="197">• Method, resolution, R-free and the R−R-free gap</text>
+  <text class="t" x="490" y="216">• Coordinate error (√3 × Blow DPI)</text>
+  <text class="t" x="490" y="235">• Ligand RSCC, occupancy and B-factors</text>
+  <text class="t" x="490" y="254">• Missing residues, alternate conformations and</text>
+  <text class="t" x="490" y="271">   crystal contacts near the ligand</text>
+  <text class="i" x="490" y="294">Nothing is changed in this stage</text>
+
+  <!-- Split into protein and ligand branches -->
+  <path class="flow" d="M480,310 V328 M320,328 H815"/>
+  <path class="flow" d="M320,327 V774" marker-end="url(#arrow)"/>
+  <path class="flow" d="M815,327 V774" marker-end="url(#arrow)"/>
+
+  <!-- 2a Protein -->
+  <text class="h2" x="70" y="356">2a  Protein</text>
+  <text class="t" x="70" y="382">Remove input hydrogens</text>
+  <text class="t" x="70" y="405">Resolve alternate locations by</text>
+  <text class="t" x="70" y="422">occupancy</text>
+  <text class="t" x="70" y="445">Convert MSE to MET; remove</text>
+  <text class="t" x="70" y="462">crystallisation additives</text>
+  <text class="t" x="70" y="485">Trim low-pLDDT regions</text>
+  <text class="t" x="70" y="502">(predicted models)</text>
+  <text class="t" x="70" y="525">Fix severe atom overlaps</text>
+  <text class="t" x="70" y="548">Build short loops (geometry-</text>
+  <text class="t" x="70" y="565">checked); cap longer gaps</text>
+  <text class="t" x="70" y="588">Rebuild missing side chains</text>
+  <text class="t" x="70" y="611">ACE/NME caps on unresolved ends;</text>
+  <text class="t" x="70" y="628">native termini kept charged</text>
+  <text class="t" x="70" y="651">PROPKA pKa at the assay pH;</text>
+  <text class="t" x="70" y="668">disulfides and metal sites</text>
+  <text class="t" x="70" y="691">Place hydrogens; optimise flips</text>
+  <text class="t" x="70" y="708">and histidine tautomers</text>
+  <text class="i" x="70" y="738">OpenEye Spruce, or</text>
+  <text class="i" x="70" y="754">PDBFixer + OpenMM</text>
+  <text class="v" transform="translate(340,470) rotate(90)" text-anchor="middle">Protein preparation  ·  Part III</text>
+
+  <!-- 2b Ligands -->
+  <text class="h2" x="540" y="356">2b  Ligands and cofactors</text>
+  <text class="t" x="540" y="382">Bond orders from the RCSB CCD</text>
+  <text class="t" x="540" y="399">definition (or --ligand-smiles)</text>
+  <text class="t" x="540" y="422">Check 3D stereochemistry</text>
+  <text class="t" x="540" y="439">against the definition</text>
+  <text class="t" x="540" y="462">Add hydrogens; propose a</text>
+  <text class="t" x="540" y="479">protonation state for review</text>
+  <text class="t" x="540" y="502">Write one SDF per ligand</text>
+  <text class="v" transform="translate(835,450) rotate(90)" text-anchor="middle">Ligand chemistry  ·  Part IV</text>
+
+  <!-- Ligand joins the complex -->
+  <path class="join" d="M813,722 H330" marker-end="url(#arrow)"/>
+  <text class="h3" x="572" y="712" text-anchor="middle">Ligand added to the complex</text>
+
+  <!-- 3 Assemble and audit -->
+  <rect class="out" x="60" y="780" width="840" height="100" rx="8"/>
+  <text class="h1" x="80" y="808">3  Assemble and audit <tspan class="part">  Part V</tspan></text>
+  <text class="t" x="80" y="832">ff14SB template check (OpenMM) · net charge · clash check · duplicate atoms</text>
+  <text class="blue" x="80" y="858">Writes the prepared complex (PDB, mmCIF), the protein PDB and one SDF per ligand</text>
+  <path class="flow" d="M480,880 V906" marker-end="url(#arrow)"/>
+
+  <!-- 4 Solvate -->
+  <rect class="box" x="60" y="910" width="840" height="90" rx="8"/>
+  <text class="h1" x="80" y="938">4  Solvate <tspan class="part">  Part VI</tspan></text>
+  <text class="t" x="80" y="962">TIP3P box with 1.0 nm padding · neutralise, then add NaCl to the assay salt (or SLTCAP)</text>
+  <text class="t" x="80" y="984">Ions placed at least 5 Å from the solute · skipped for membrane proteins, which need a bilayer</text>
+  <path class="flow" d="M480,1000 V1026" marker-end="url(#arrow)"/>
+
+  <!-- 5 Parametrize -->
+  <rect class="box" x="60" y="1030" width="840" height="90" rx="8"/>
+  <text class="h1" x="80" y="1058">5  Parametrize with OpenFF Interchange <tspan class="part">  Parts V–VII</tspan></text>
+  <text class="t" x="80" y="1082">Protein: ff14SB (OpenFF port) · ligands, water and ions: OpenFF Sage 2.2.1 · ligand charges: AM1-BCC</text>
+  <text class="t" x="80" y="1104">PME electrostatics, 0.9 nm cutoff, constrained bonds to hydrogen · energy and largest force reported</text>
+  <path class="flow" d="M480,1120 V1146" marker-end="url(#arrow)"/>
+
+  <!-- 6 Export -->
+  <rect class="out" x="60" y="1150" width="840" height="92" rx="8"/>
+  <text class="h1" x="80" y="1176">6  Export</text>
+  <rect class="tile" x="80" y="1188" width="250" height="44" rx="6"/>
+  <text class="h3" x="205" y="1206" text-anchor="middle">Interchange JSON</text>
+  <text class="s" x="205" y="1222" text-anchor="middle">always written, read back and checked</text>
+  <rect class="tile" x="345" y="1188" width="125" height="44" rx="6"/>
+  <text class="h3" x="407" y="1206" text-anchor="middle">OpenMM</text>
+  <text class="s" x="407" y="1222" text-anchor="middle">system XML + PDB</text>
+  <rect class="tile" x="485" y="1188" width="125" height="44" rx="6"/>
+  <text class="h3" x="547" y="1206" text-anchor="middle">GROMACS</text>
+  <text class="s" x="547" y="1222" text-anchor="middle">.top · .gro · .mdp</text>
+  <rect class="tile" x="625" y="1188" width="125" height="44" rx="6"/>
+  <text class="h3" x="687" y="1206" text-anchor="middle">Amber</text>
+  <text class="s" x="687" y="1222" text-anchor="middle">.prmtop · .inpcrd</text>
+  <rect class="tile" x="765" y="1188" width="115" height="44" rx="6"/>
+  <text class="h3" x="822" y="1206" text-anchor="middle">LAMMPS</text>
+  <text class="s" x="822" y="1222" text-anchor="middle">.lmp · .in</text>
+
+  <!-- Records -->
+  <rect class="note" x="60" y="1262" width="840" height="68" rx="8"/>
+  <text class="h3" x="80" y="1284">Every stage records what it did</text>
+  <text class="t" x="80" y="1304">Change log: Removed · Added or rebuilt · Changed · Kept on purpose · Needs your review · Tool messages</text>
+  <text class="t" x="80" y="1321">Checklist report (items I.1–VIII.6) and a JSON report with the input checksum, options and software versions</text>
+</svg>

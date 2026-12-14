@@ -2,3 +2,40 @@
 Where proteins get cleaned, hydrated, and relaxed.
 
 :)
+
+`protein-spa` prepares a protein, or a protein–ligand complex, for molecular dynamics. Give it a PDB ID, a PDB file or an mmCIF file. Each step follows the [protein preparation checklist](protein_prep_checklist.pdf), which is based on Hahn et al. 2022, Mey et al. 2020 and Braun et al. 2019. Every change made to the structure is written to a short change log.
+
+![protein-spa workflow: input, assessment, protein and ligand preparation, assembly and audit, solvation, OpenFF parametrization and export](docs/workflow.svg)
+
+**How it works.** The tool first assesses the deposited structure without changing it (stage 1). It then prepares the protein and the ligands separately (2a, 2b). It assembles them and checks the result against ff14SB (3), solvates the system (4), parametrizes it with OpenFF Interchange (5) and exports it (6). Decisions that need judgement are listed under "Needs your review" in the change log instead of being settled silently. Examples are an alternate conformer near the ligand, an uncertain protonation state, or a capped chain end near the site.
+
+**Status:** early development. Read the change log and checklist report of every run before using its output.
+
+## Quick start
+
+```bash
+mamba env create -f environment.yml
+conda activate protein-spa
+export OE_LICENSE=~/.oe_license.txt   # optional: enables the OpenEye Spruce backend
+
+python -m protein_spa inspect 9GNO                  # assess only; changes nothing
+python -m protein_spa prep 9GNO --ph 7.5 --salt 150 --engines openmm,gromacs
+```
+
+Without an OpenEye licence, the open-source backend (PDBFixer and OpenMM) is used. `python -m protein_spa prep --help` lists every option.
+
+## Outputs
+
+`prep` writes these files to `<name>_prep/`:
+
+| File | Contents |
+|---|---|
+| `<name>_prep_log.md` | Change log: every change on one line, with its checklist item |
+| `<name>_checklist.md` | Status of every checklist item: PASS, REVIEW, ACTION, UNKNOWN or N/A |
+| `<name>_prepared.pdb`, `<name>_prepared.cif` | The prepared complex |
+| `<name>_protein.pdb` | The protein only |
+| `<name>_<ligand>_<chain><number>.sdf` | Each ligand, with bond orders and hydrogens |
+| `<name>_system.pdb` | The solvated system that was parametrized |
+| `<name>_interchange.json` | The OpenFF Interchange; reload it with `Interchange.model_validate_json` |
+| `<name>_openmm_system.xml`, `<name>.top`, `<name>.prmtop`, … | Engine files for each engine named in `--engines` |
+| `<name>_prep_report.json` | Every decision, the input checksum, the options and the software versions |
