@@ -118,8 +118,8 @@
       "build_with_ligand": true,
       "site_residue": {
         "chain": "A",
-        "residue": "HIS",
-        "residue_number": 195,
+        "resname": "HIS",
+        "resnum": 195,
       },
       "min_ligand_atom_count": 8,
       "max_system_atoms": 50000
