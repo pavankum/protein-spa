@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spa-viz"
+version = "0.1.0"
+description = "protein-spa structure review: triage, Mol* GUI, MCP server and MCP App"
+readme = "spa_viz/README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24",
+    "mdtraj>=1.10",
+    "matplotlib>=3.7",
+    "anyio>=4",
+    "mcp==1.30.0",   # the low-level server API used here changed in mcp 2.x
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "playwright>=1.45"]
+
+[project.scripts]
+spa-viz = "spa_viz.__main__:main"
+
+[tool.setuptools]
+packages = ["spa_viz"]
+
+[tool.setuptools.package-data]
+spa_viz = ["assets/gui/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

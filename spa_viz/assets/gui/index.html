@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>protein-spa · structure review</title>
+  {{MOLSTAR_CSS}}
+  {{APP_CSS}}
+</head>
+<body>
+  <header id="top">
+    <div class="brand"><strong>protein-spa</strong> <span>structure review</span></div>
+    <div id="files" class="files"></div>
+    <div id="status" role="status">Starting…</div>
+  </header>
+  <div id="layout">
+    <aside id="side">
+      <nav id="tabs" role="tablist">
+        <button role="tab" data-tab="open" data-server aria-selected="true">Open</button>
+        <button role="tab" data-tab="triage">Triage</button>
+        <button role="tab" data-tab="confidence">Confidence</button>
+        <button role="tab" data-tab="preview" data-server>Preview</button>
+        <button role="tab" data-tab="review" data-server>Review</button>
+        <button role="tab" data-tab="analysis" data-server>Analysis</button>
+        <button role="tab" data-tab="export" data-server>Export</button>
+      </nav>
+
+      <section id="tab-open" class="panel">
+        <h2>Open a structure</h2>
+        <label>Structure (PDB)<input id="structure-path" type="text" placeholder="/path/to/structure.pdb"></label>
+        <label>Trajectory (DCD, optional)<input id="trajectory-path" type="text" placeholder="/path/to/traj.dcd"></label>
+        <div class="row">
+          <label>Solvent <select id="opt-solvent"><option value="auto">auto</option><option value="hide">hide</option><option value="show">show</option></select></label>
+          <label>Max frames <input id="opt-max-frames" type="number" min="0" value="500"></label>
+        </div>
+        <div class="row">
+          <label class="check"><input id="opt-wrap" type="checkbox" checked> wrap into box</label>
+          <label class="check"><input id="opt-superpose" type="checkbox"> superpose on backbone</label>
+        </div>
+        <button id="open-button" class="primary" type="button">Open</button>
+        <div class="row fetch">
+          <label>RCSB PDB ID <input id="pdb-id" type="text" maxlength="4" placeholder="1UBQ"></label>
+          <button id="fetch-button" type="button">Fetch</button>
+        </div>
+        <h3>Browse <span id="browse-path" class="muted"></span></h3>
+        <ul id="browser" class="browser"></ul>
+      </section>
+
+      <section id="tab-triage" class="panel" hidden>
+        <h2>Triage</h2>
+        <div id="triage-summary" class="summary"></div>
+        <div class="row filters">
+          <select id="triage-severity"><option value="">all severities</option><option>action</option><option>review</option><option>info</option></select>
+          <select id="triage-category"><option value="">all categories</option></select>
+        </div>
+        <ol id="triage-list" class="findings"></ol>
+        <p class="note">Findings are prompts to inspect, not diagnoses. Tags: [D] stated in Hahn/Mey/Braun, [I] inference, [G] general practice.</p>
+      </section>
+
+      <section id="tab-confidence" class="panel" hidden>
+        <h2>Per-residue confidence</h2>
+        <div id="confidence-legend" class="legend"></div>
+        <div id="confidence-chart" class="chart"></div>
+        <div id="confidence-segments"></div>
+      </section>
+
+      <section id="tab-preview" class="panel" hidden>
+        <h2>PyMOL preview</h2>
+        <div class="row">
+          <label>Style <select id="preview-style">
+            <option>overview</option><option>confidence</option><option>finding</option>
+            <option>ligand_site</option><option>system_box</option></select></label>
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" class="preview-view" value="front" checked> front</label>
+          <label class="check"><input type="checkbox" class="preview-view" value="side"> side</label>
+          <label class="check"><input type="checkbox" class="preview-view" value="top"> top</label>
+        </div>
+        <p id="preview-finding" class="muted">Finding style uses the finding selected in Triage.</p>
+        <button id="preview-button" class="primary" type="button">Render</button>
+        <div id="preview-results" class="gallery"></div>
+      </section>
+
+      <section id="tab-review" class="panel" hidden>
+        <h2>Visual review</h2>
+        <label>Image <select id="review-image"><option value="">(no image)</option></select></label>
+        <div class="row">
+          <label>Reviewer <select id="review-reviewer"><option>human</option><option>multimodal_llm</option><option>not_available</option></select></label>
+          <label>Verdict <select id="review-verdict"><option>looks_ok</option><option>needs_attention</option><option>blocked</option><option>not_reviewed</option></select></label>
+        </div>
+        <table id="review-checks" class="checks"></table>
+        <label>Summary<textarea id="review-summary" rows="2"></textarea></label>
+        <label>Findings (one per line)<textarea id="review-findings" rows="3"></textarea></label>
+        <button id="review-button" class="primary" type="button">Save review</button>
+        <div id="review-result"></div>
+        <h3>Saved reviews</h3>
+        <ol id="review-list" class="reviews"></ol>
+      </section>
+
+      <section id="tab-analysis" class="panel" hidden>
+        <h2>Trajectory checks</h2>
+        <p class="muted" id="analysis-hint">Open a structure with a trajectory to compute RMSD, Rg and RMSF.</p>
+        <div class="row">
+          <label>Align <input id="analysis-align" type="text" value="backbone"></label>
+          <label>RMSF atoms <input id="analysis-rmsf" type="text" value="name CA"></label>
+        </div>
+        <button id="analysis-button" class="primary" type="button" disabled>Run</button>
+        <div id="analysis-results"></div>
+      </section>
+
+      <section id="tab-export" class="panel" hidden>
+        <h2>Export a viewer page</h2>
+        <p class="muted">One self-contained HTML file (structure, frames, triage list). Opens in any browser; can be published as a claude.ai Artifact.</p>
+        <div class="row">
+          <label>Max frames <input id="export-frames" type="number" min="1" value="200"></label>
+          <label>Max MB <input id="export-mb" type="number" min="1" value="8"></label>
+        </div>
+        <label>Title <input id="export-title" type="text"></label>
+        <button id="export-button" class="primary" type="button">Export</button>
+        <div id="export-result"></div>
+      </section>
+    </aside>
+
+    <main id="stage">
+      <div id="toolbar">
+        <label>Colour <select id="color-mode"></select></label>
+        <button id="reset-view" type="button">Reset view</button>
+        <button id="clear-highlight" type="button">Clear highlight</button>
+        <span id="selection-label" class="muted"></span>
+      </div>
+      <div id="viewer" aria-label="Molecular structure"></div>
+      <nav id="playback" hidden aria-label="Trajectory playback">
+        <button id="prev" type="button" aria-label="Previous frame">◀</button>
+        <button id="play" type="button">Play</button>
+        <button id="next" type="button" aria-label="Next frame">▶</button>
+        <input id="frame" type="range" min="1" max="1" value="1" aria-label="Frame">
+        <output id="frame-label"></output>
+        <select id="fps"><option value="5">5 fps</option><option value="10" selected>10 fps</option><option value="20">20 fps</option><option value="30">30 fps</option></select>
+      </nav>
+    </main>
+  </div>
+  {{MOLSTAR_JS}}
+  {{APP_JS}}
+</body>
+</html>

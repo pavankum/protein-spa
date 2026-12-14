@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.egg-info/
+spa_viz_output/
+tests/_fixtures/

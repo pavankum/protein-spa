@@ -1,0 +1,20 @@
+# conda env create -p /path/to/envs/spa-viz -f environment.yml
+# then, for the browser tests only:  python -m playwright install chromium
+name: spa-viz
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - mdtraj
+  - matplotlib
+  - anyio
+  - pymol-open-source      # PyMOL previews (render_structure_preview)
+  - openmm                 # tests: builds the small MD fixture
+  - pdbfixer               # tests: builds the small MD fixture
+  - pytest
+  - pip
+  - pip:
+      - mcp==1.30.0
+      - playwright
+      - -e .
