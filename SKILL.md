@@ -43,25 +43,6 @@ Before citing any claim:
 6. Quotation marks mean verbatim text. Check each quotation against the source, including quotations that straddle a page break.
 7. A page-number check proves only that a phrase appears on a page. It does not prove the claim says what you are attributing to it. Re-read the passage for scope (what it applies to, what it excludes).
 
-## Verified mis-citation traps
-
-Each of these was found in a real review of this material. Avoid repeating them.
-
-- **Hahn does not discuss B-factors.** It also does not address metal-site handling beyond a passing literature reference in its introduction, and disulfides appear only as a label ("S-S Bridges") in Fig. 9 (p. 14). Treat B-factor review, disulfide verification and metal-site treatment as [G]/[I].
-- **Hahn §4.5 is experimental affinity data.** It is not a source for structural completeness. The exception is §4.5.4 (p. 12), which does say that salt concentration should generally match assay conditions and that the construct used structurally should match the assay.
-- **Cryo-EM is on Hahn's list of structure sources not recommended as benchmark input without additional validation** (p. 6), together with NMR, homology and machine-learning models. Hahn adds that equivalent quality metrics for cryo-EM either do not exist or are less well understood. Do not describe cryo-EM as an acceptable alternative.
-- **The <2.0 Å resolution figure is Hahn reporting a threshold used in a recent benchmark [44]**, not Hahn's own recommendation. Hahn's own figure is <3.5 Å, taken from the Iridium suggestion (p. 6).
-- **TanimotoCombo >1.4 (high) and >0.8 (considerably similar) are Table 1 cutoffs** (p. 7) for comparing the ligand of an alternative entry with the ligand of the structure used. The general principle (p. 8) is that the crystallographic ligand should be sufficiently close to the ligand to be simulated. Do not present 1.4 as a stated selection threshold against the ligand to be simulated.
-- **“These must not be in the binding site” (checklist, p. 25) refers to capped loop ends and short glycine linkers**, not to modelled loops in general.
-- **Hahn's coordinate-error wording is ambiguous.** The checklist says “DPI or coordinate error (< 0.7)”, while the text defines coordinate error as √3 × Blow DPI (p. 8). State which quantity is being compared with 0.7.
-- **Mey's “more consistent free energy changes” compares MCSS-based alignment with docking** (§6.1, p. 13). Mey also notes that MCSS alignment struggles when a significant binding-mode rearrangement is involved.
-- **Mey's construct, cofactor and pH set-up statements are in §5.1 (p. 10)**, not §4.6. Receptor-structure, stereoisomer, water and protonation-tool material is in §6.1 (pp. 12–13).
-- **Mey §7.1.1 (p. 17) is a narrow warning** about constrained bonds that change in single-topology relative free-energy calculations. It is not a general recommendation to remove constraints.
-- **Braun's checklist (p. 23), not §4.3, contains** “replicating energies, forces, or other observables from prior publications”.
-- **Braun places force-field parameter development out of scope** (p. 12) and defers system preparation to system-specific best-practice documents (p. 11).
-- **Braun's water-model references [52], [53] are bibliography entries.** They do not establish a water-model recommendation or compatibility protocol.
-- **Hahn p. 10 reports, at least anecdotally, that different protein-preparation procedures substantially changed free-energy accuracy [104].** Do not turn this into a quantitative claim.
-
 ## Evidence map (verified printed pages)
 
 ### Hahn et al. (2022)
@@ -113,14 +94,14 @@ Definitions are [G] (standard crystallography), written so that non-specialists 
 | Resolution (Å) | How sharp the diffraction picture is; smaller is sharper. It limits what could be seen, not whether the model is good. | <3.5 Å (stricter figures exist, e.g. <2.0 Å in [44]); use only alongside other metrics | 6 |
 | R-factor | How well the model reproduces the measured data; lower is a better fit. Not comparable across datasets. | n/a | 6 |
 | R-free | The same test on data withheld from refinement, so it is an honest score. A large gap from R signals over-fitting. | R-free <0.45 (resolution ≤3.5 Å); R − R-free ≤0.05 | 8, 24 |
-| Coordinate error / DPI | Estimated uncertainty in atomic positions: how far an atom may sit from its true position. | <0.7 (see ambiguity trap above); coordinate error = √3 × Blow DPI | 8 |
+| Coordinate error / DPI | Estimated uncertainty in atomic positions: how far an atom may sit from its true position. | <0.7. Hahn’s checklist says “DPI or coordinate error (< 0.7)”, but the text defines coordinate error = √3 × Blow DPI, so state which quantity you compared | 8 |
 | Iridium class | OpenEye grading of structural trustworthiness: NT (not), MT (mildly), HT (highly); lower score is better. Built for docking; ignores model completeness. | At least MT, ideally HT | 6–7, 24 |
 | Electron density | The experimental map from which atom positions are inferred. Atoms outside it are placed by judgement. | n/a | 8 |
 | RSCC | How well the modelled ligand fits its density (maximum 1). | >0.90, or density covering ≥90% of ligand atom centres | 8, 24 |
 | Occupancy | Fraction of molecules in the crystal that have the atom at that position (1.0 means all). | >0.80 for ligand and active-site atoms; identify anything <1.0 | 8, 24 |
 | Alternate conformations | Residues or ligand atoms for which the data support two or more positions (A, B …). | Choose by density, highest occupancy and fewest clashes; inspect all | 8, 24 |
 | Crystal contacts | Neighbouring protein copies in the crystal touching the ligand. | No packing atoms within 6 Å of any ligand atom | 8, 24 |
-| TanimotoCombo | 0–2 score combining 3D shape and chemical-feature overlap between two ligands. | Table 1 cutoffs: >1.4 high, >0.8 considerably similar (see trap above) | 7 |
+| TanimotoCombo | 0–2 score combining 3D shape and chemical-feature overlap between two ligands. | Table 1 cutoffs: >1.4 high, >0.8 considerably similar. These compare an alternative entry’s ligand with that of the structure used; they are not a stated threshold against the ligand to be simulated | 7 |
 | B-factor | How smeared an atom is in the crystal (motion or disorder); high means poorly defined. | **Not in Hahn.** [G] only | n/a |
 
 ## Workflow
@@ -180,7 +161,7 @@ Using these as regression seeds for a flagging tool is a suggestion [I]. They te
 - **Pose and series alignment (IV.4, IV.5):** align the series to the X-ray reference ligand and re-examine alternate rotamers after alignment [D, checklist p. 25]. MCSS alignment, compared with docking, tends to give more consistent free-energy changes but struggles with large binding-mode changes [D, Mey §6.1 p. 13]. A 180° ring flip may not occur in the simulation because of steric obstruction, biasing the result [D, Mey p. 12].
 - **Contacts after reassembly (IV.6):** inspect clashes, hydrogen bonds, salt bridges, hydrophobic and aromatic contacts and metal coordination [I]. Mey's checklist asks that ligands share the same, biologically correct binding pose [D, p. 40].
 - **Overlapping waters (IV.7):** where the modelled ligand clashes with an X-ray water, careful equilibration with position restraints on the ligand may be needed; trapping waters near the ligand may over-hydrate the site [D, Hahn p. 8].
-- **Independent review (IV.8):** Hahn's minimal requirements include that prepared charge and tautomeric states be checked by at least one other experienced person, ideally the community [D, p. 24]. Reported sensitivity of free-energy accuracy to preparation procedure [D, p. 10; see trap above].
+- **Independent review (IV.8):** Hahn's minimal requirements include that prepared charge and tautomeric states be checked by at least one other experienced person, ideally the community [D, p. 24]. Hahn reports, at least anecdotally, that preparation procedure substantially changed free-energy accuracy [D, p. 10]; do not turn this into a quantitative claim.
 
 ### 5. Retain or remove components deliberately (I.4, VI.2)
 
@@ -266,6 +247,7 @@ If a user's project falls in one of these areas, say so explicitly, apply only t
 These are inferences from the material above, not source recommendations, except where a source is named.
 - A canonical protocol with provenance and escalation is realistic; a canonical output is not (see "Why automated tools cannot finish the job").
 - Record every decision in a machine-readable form: inputs in, decisions and report out. Selection rationale and reproducibility records are the checklist items that point here (II.16, VII.8).
+- Give every run a human-readable change log: one-line bullets grouped as Removed, Added or rebuilt, Changed, Kept on purpose and Needs review, each with the checklist ID, plus before/after atom, residue and net-charge totals. Itemise anything that changes chemistry or sits near the ligand; roll routine bulk steps into one counted bullet. The format is in `.claude/skills/protein-prep-checklist/SKILL.md`.
 - Flag ambiguous cases for human review, ranked by distance to the ligand: flips, histidine states, alternate locations, missing atoms within 6–8 Å, metals, covalent attachments. Do not try to resolve them silently.
 - Keep structure curation, chemical-state assignment and force-field templating as separate layers.
 - Build a regression set of known-bad inputs (see Hahn's illustrative failures) and require independent expert review of prepared states [D, Hahn p. 24]. Hahn also suggests a community platform for endorsing prepared structures [D, p. 10].
