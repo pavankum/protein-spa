@@ -1,0 +1,11 @@
+# Parameters settings for du2pdb: 1.8.0.1
+#
+#Interface settings
+
+#InputOutput :   
+    -in  spruced_ChainA_370_PRO.oedu
+    #-includePackingResidues  false
+    #-log (Not set, no default)
+    #-prefix (Not set, no default)
+    #-settings_file (Not set, no default)
+    #-verbose (Not set, no default)

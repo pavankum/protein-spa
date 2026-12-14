@@ -1,0 +1,10 @@
+Using user specified output filename: spruced_ChainA_370_PRO.oedu
+Molecule title: AF-O75925-F1-MODEL_V6
+No BioAssembly transforms found, using input molecule as biounit: AF-O75925-F1-MODEL_V6
+Warning: Cannot set Rfree, due to lack of R value for AF-O75925-F1-MODEL_V6
+Warning: Calc DPI: no reflection number found for AF-O75925-F1-MODEL_V6 
+DPI: 20.00, RFree: 0.00, Resolution: 0.00
+Processing BU # 1 with title: AF-O75925-F1-MODEL_V6, chains A
+No ligand identified.
+Wrote: AF-O75925-F1-MODEL_V6(A) > apo(PRO_A-370) to user specified output file
+Done making OEDesignUnits for AF-O75925-F1-MODEL_V6

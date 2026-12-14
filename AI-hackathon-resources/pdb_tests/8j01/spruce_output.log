@@ -1,0 +1,97 @@
+Using user specified output filename: 8J01.oedu
+Molecule title: 8J01
+Structure: 8J01 is not an X-RAY experiment, can't calculate DPI
+Processing BU # 1 with title: 8J01, chains ABCDEFGH
+Warning: No rotamer of residue: TYR 74   A 1   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 154   A 1   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 251   A 1   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TRP 270   A 1   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 280   A 1   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 571   A 1   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 74   B 2   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 154   B 2   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 251   B 2   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TRP 270   B 2   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 280   B 2   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 571   B 2   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 100   C 3   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 74   D 4   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 154   D 4   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 251   D 4   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TRP 270   D 4   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 280   D 4   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 571   D 4   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 100   E 8   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 100   F 5   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 74   G 6   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 154   G 6   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 251   G 6   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TRP 270   G 6   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 280   G 6   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 571   G 6   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: TYR 100   H 7   passed a clash test. Will check again after minimization
+Found unresolved N-terminal with 7 residues before ARG 70   A 1  , with sequence 'MAGKPPK'
+Found 10 residue gap between ALA 184   A 1   and SER 195   A 1  , with sequence 'AGSQGNVFAT'
+Found 167 residue gap between VAL 367   A 1   and GLY 535   A 1  , with sequence 'TVPMYSSQTQTYGASRLIPPLNQLELLRNLKSKSGLAFRKDPPPEPSPSKGSPCRGPLCGCCPGRSSQKVSLKDRVFSSPRGVAAKGKGSPQAQTVRRSPSADQSLEDSPSKVPKSWSFGDRSRARQAFRIKGAASRQNSEEASLPGEDIVDDKSCPCEFVTEDLTP'
+Found unresolved C-terminal with 118 residues after THR 600   A 1  , with sequence DKDRTKGPAEAELPEDPSMMGRLGKVEKQVLSMEKKLDFLVNIYMQRMGIPPTETEAYFGAKEPEPAPPYHSPEDSREHVDRHGCIVKIVRSSSSTGQKNFSVEGGSSGGWSHPQFEK
+Found unresolved N-terminal with 7 residues before ARG 70   B 2  , with sequence 'MAGKPPK'
+Found 10 residue gap between ALA 184   B 2   and SER 195   B 2  , with sequence 'AGSQGNVFAT'
+Found 167 residue gap between VAL 367   B 2   and GLY 535   B 2  , with sequence 'TVPMYSSQTQTYGASRLIPPLNQLELLRNLKSKSGLAFRKDPPPEPSPSKGSPCRGPLCGCCPGRSSQKVSLKDRVFSSPRGVAAKGKGSPQAQTVRRSPSADQSLEDSPSKVPKSWSFGDRSRARQAFRIKGAASRQNSEEASLPGEDIVDDKSCPCEFVTEDLTP'
+Found unresolved C-terminal with 118 residues after THR 600   B 2  , with sequence DKDRTKGPAEAELPEDPSMMGRLGKVEKQVLSMEKKLDFLVNIYMQRMGIPPTETEAYFGAKEPEPAPPYHSPEDSREHVDRHGCIVKIVRSSSSTGQKNFSVEGGSSGGWSHPQFEK
+Found unresolved N-terminal with 5 residues before THR 6   C 3  , with sequence 'MADQL'
+Found unresolved C-terminal with 29 residues after ALA 148   C 3  , with sequence KLEGGSSGGLVPRGSGGSSGGHHHHHHHH
+Found unresolved N-terminal with 7 residues before ARG 70   D 4  , with sequence 'MAGKPPK'
+Found 10 residue gap between ALA 184   D 4   and SER 195   D 4  , with sequence 'AGSQGNVFAT'
+Found 167 residue gap between VAL 367   D 4   and GLY 535   D 4  , with sequence 'TVPMYSSQTQTYGASRLIPPLNQLELLRNLKSKSGLAFRKDPPPEPSPSKGSPCRGPLCGCCPGRSSQKVSLKDRVFSSPRGVAAKGKGSPQAQTVRRSPSADQSLEDSPSKVPKSWSFGDRSRARQAFRIKGAASRQNSEEASLPGEDIVDDKSCPCEFVTEDLTP'
+Found unresolved C-terminal with 118 residues after THR 600   D 4  , with sequence DKDRTKGPAEAELPEDPSMMGRLGKVEKQVLSMEKKLDFLVNIYMQRMGIPPTETEAYFGAKEPEPAPPYHSPEDSREHVDRHGCIVKIVRSSSSTGQKNFSVEGGSSGGWSHPQFEK
+Found unresolved N-terminal with 5 residues before THR 6   E 8  , with sequence 'MADQL'
+Found unresolved C-terminal with 29 residues after ALA 148   E 8  , with sequence KLEGGSSGGLVPRGSGGSSGGHHHHHHHH
+Found unresolved N-terminal with 5 residues before THR 6   F 5  , with sequence 'MADQL'
+Found unresolved C-terminal with 29 residues after ALA 148   F 5  , with sequence KLEGGSSGGLVPRGSGGSSGGHHHHHHHH
+Found unresolved N-terminal with 7 residues before ARG 70   G 6  , with sequence 'MAGKPPK'
+Found 10 residue gap between ALA 184   G 6   and SER 195   G 6  , with sequence 'AGSQGNVFAT'
+Found 167 residue gap between VAL 367   G 6   and GLY 535   G 6  , with sequence 'TVPMYSSQTQTYGASRLIPPLNQLELLRNLKSKSGLAFRKDPPPEPSPSKGSPCRGPLCGCCPGRSSQKVSLKDRVFSSPRGVAAKGKGSPQAQTVRRSPSADQSLEDSPSKVPKSWSFGDRSRARQAFRIKGAASRQNSEEASLPGEDIVDDKSCPCEFVTEDLTP'
+Found unresolved C-terminal with 118 residues after THR 600   G 6  , with sequence DKDRTKGPAEAELPEDPSMMGRLGKVEKQVLSMEKKLDFLVNIYMQRMGIPPTETEAYFGAKEPEPAPPYHSPEDSREHVDRHGCIVKIVRSSSSTGQKNFSVEGGSSGGWSHPQFEK
+Found unresolved N-terminal with 5 residues before THR 6   H 7  , with sequence 'MADQL'
+Found unresolved C-terminal with 29 residues after ALA 148   H 7  , with sequence KLEGGSSGGLVPRGSGGSSGGHHHHHHHH
+Warning: There was a problem building some missing pieces, built as much as was possible
+Warning: OEPlaceHydrogens: mol DesignUnit Components has heavy atoms ' OH  TYR 264   A 1  ' and ' NH2 ARG 201   G 6  ' too close 0.41 < 0.5A
+Warning: Unable to add protons to DesignUnit: 8J01(ABCDEFGH)__DU__biounit
+Warning: Due to lack of protons, unable to add partial charges and radii to DesignUnit: 8J01(ABCDEFGH)__DU__biounit
+Warning: Hydrogens have not been placed, can not add OEInteractionHints
+Warning: Unable to add interactions to Design Unit: 8J01(ABCDEFGH) > P0T(A-801)
+Warning: Could not find alignment that matches constraints, try again without constraints
+Warning: Hydrogens have not been placed, can not add OEInteractionHints
+Warning: Unable to add interactions to Design Unit: 8J01(ABCDEFGH) > P0T(A-802)
+Warning: Could not find alignment that matches constraints, try again without constraints
+Warning: Hydrogens have not been placed, can not add OEInteractionHints
+Warning: Unable to add interactions to Design Unit: 8J01(ABCDEFGH) > P0T(B-802)
+Warning: Could not find alignment that matches constraints, try again without constraints
+Warning: Hydrogens have not been placed, can not add OEInteractionHints
+Warning: Unable to add interactions to Design Unit: 8J01(ABCDEFGH) > P0T(B-803)
+Warning: Could not find alignment that matches constraints, try again without constraints
+Warning: Hydrogens have not been placed, can not add OEInteractionHints
+Warning: Unable to add interactions to Design Unit: 8J01(ABCDEFGH) > P0T(D-801)
+Warning: Could not find alignment that matches constraints, try again without constraints
+Warning: Hydrogens have not been placed, can not add OEInteractionHints
+Warning: Unable to add interactions to Design Unit: 8J01(ABCDEFGH) > P0T(D-802)
+Warning: Could not find alignment that matches constraints, try again without constraints
+Warning: Hydrogens have not been placed, can not add OEInteractionHints
+Warning: Unable to add interactions to Design Unit: 8J01(ABCDEFGH) > P0T(G-801)
+Warning: Could not find alignment that matches constraints, try again without constraints
+Warning: Hydrogens have not been placed, can not add OEInteractionHints
+Warning: Unable to add interactions to Design Unit: 8J01(ABCDEFGH) > P0T(G-802)
+Warning: Could not find alignment that matches constraints, try again without constraints
+Warning: This generated DU did not pass DU validator.
+Warning: This structure contains parts with incorrect partial charges
+The heavy atoms in these residues are overlapping.
+TYR 264   A 1  
+ARG 201   G 6  
+ARG 201   D 4  
+TYR 264   G 6  
+The structure has broken chains.
+
+Input receptor has missing hydrogens, adding
+Input receptor has missing hydrogens, adding
+Wrote: 8J01(ABCDEFGH) > apo(HIS_A-575) to user specified output file
+Done making OEDesignUnits for 8J01

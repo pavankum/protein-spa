@@ -1,0 +1,59 @@
+Using user specified output filename: WT_6v01.oedu
+Molecule title: 6V01
+Structure: 6V01 is not an X-RAY experiment, can't calculate DPI
+Processing BU # 1 with title: 6V01, chains ABCDEFGHIJKL
+Warning: No rotamer of residue: PHE 17   B 1   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: ILE 28   B 1   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: MET 110   B 1   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: PHE 17   E 3   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: ILE 28   E 3   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: GLU 85   E 3   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: MET 110   E 3   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: ASP 90   F 4   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: PHE 17   H 5   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: ILE 28   H 5   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: MET 110   H 5   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: PHE 17   K 7   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: ILE 28   K 7   passed a clash test. Will check again after minimization
+Warning: No rotamer of residue: MET 110   K 7   passed a clash test. Will check again after minimization
+Warning: Clashes found in initial minimization of side chain residues. Side chain building should be tried with the minimizeSidechainsShell option.
+Found unresolved N-terminal with 29 residues before THR 104   A 10  , with sequence 'MASDLGPRPPVSLDPRVSIYSTRRPVLAR'
+Found 6 residue gap between LYS 218   A 10   and SER 225   A 10  , with sequence 'GQVFAT'
+Found 118 residue gap between PRO 387   A 10   and LEU 506   A 10  , with sequence 'DSSTWKIYIRKAPRSHTLLSPSPKPKKSVVVKKKKFKLDKDNGVTPGEKMLTVPHITCDPPEERRLDHFSVDGYDSSVRKSPTLLEVSMPHFMRTNSFAEDLDLEGETLLTPITHISQ'
+Found 4 residue gap between ASP 537   A 10   and ILE 542   A 10  , with sequence 'VRDV'
+Found unresolved C-terminal with 69 residues after ARG 562   A 10  , with sequence LDQSIGKPSLFISVSEKSKDRGSNTIGARLNRVEDKVTQLDQRLALITDMLHQLLSLHSNSLEVLFQGP
+Found unresolved N-terminal with 5 residues before THR 6   B 1  , with sequence 'MADQL'
+Found unresolved N-terminal with 52 residues before ARG 53   C 2  , with sequence 'METTNGTETWYESLHAVLKALNATLHSNLLCRPGPGLGPDNQTEERRASLPG'
+Found unresolved C-terminal with 11 residues after TYR 92   C 2  , with sequence HVYIKNRVSMI
+Found unresolved N-terminal with 29 residues before THR 104   D 11  , with sequence 'MASDLGPRPPVSLDPRVSIYSTRRPVLAR'
+Found 6 residue gap between LYS 218   D 11   and SER 225   D 11  , with sequence 'GQVFAT'
+Found 118 residue gap between PRO 387   D 11   and LEU 506   D 11  , with sequence 'DSSTWKIYIRKAPRSHTLLSPSPKPKKSVVVKKKKFKLDKDNGVTPGEKMLTVPHITCDPPEERRLDHFSVDGYDSSVRKSPTLLEVSMPHFMRTNSFAEDLDLEGETLLTPITHISQ'
+Found 4 residue gap between ASP 537   D 11   and ILE 542   D 11  , with sequence 'VRDV'
+Found unresolved C-terminal with 69 residues after ARG 562   D 11  , with sequence LDQSIGKPSLFISVSEKSKDRGSNTIGARLNRVEDKVTQLDQRLALITDMLHQLLSLHSNSLEVLFQGP
+Found unresolved N-terminal with 5 residues before THR 6   E 3  , with sequence 'MADQL'
+Found unresolved N-terminal with 52 residues before ARG 53   F 4  , with sequence 'METTNGTETWYESLHAVLKALNATLHSNLLCRPGPGLGPDNQTEERRASLPG'
+Found unresolved C-terminal with 11 residues after TYR 92   F 4  , with sequence HVYIKNRVSMI
+Found unresolved N-terminal with 29 residues before THR 104   G 12  , with sequence 'MASDLGPRPPVSLDPRVSIYSTRRPVLAR'
+Found 6 residue gap between LYS 218   G 12   and SER 225   G 12  , with sequence 'GQVFAT'
+Found 118 residue gap between PRO 387   G 12   and LEU 506   G 12  , with sequence 'DSSTWKIYIRKAPRSHTLLSPSPKPKKSVVVKKKKFKLDKDNGVTPGEKMLTVPHITCDPPEERRLDHFSVDGYDSSVRKSPTLLEVSMPHFMRTNSFAEDLDLEGETLLTPITHISQ'
+Found 4 residue gap between ASP 537   G 12   and ILE 542   G 12  , with sequence 'VRDV'
+Found unresolved C-terminal with 69 residues after ARG 562   G 12  , with sequence LDQSIGKPSLFISVSEKSKDRGSNTIGARLNRVEDKVTQLDQRLALITDMLHQLLSLHSNSLEVLFQGP
+Found unresolved N-terminal with 5 residues before THR 6   H 5  , with sequence 'MADQL'
+Found unresolved N-terminal with 52 residues before ARG 53   I 6  , with sequence 'METTNGTETWYESLHAVLKALNATLHSNLLCRPGPGLGPDNQTEERRASLPG'
+Found unresolved C-terminal with 11 residues after TYR 92   I 6  , with sequence HVYIKNRVSMI
+Found unresolved N-terminal with 29 residues before THR 104   J 9  , with sequence 'MASDLGPRPPVSLDPRVSIYSTRRPVLAR'
+Found 6 residue gap between LYS 218   J 9   and SER 225   J 9  , with sequence 'GQVFAT'
+Found 118 residue gap between PRO 387   J 9   and LEU 506   J 9  , with sequence 'DSSTWKIYIRKAPRSHTLLSPSPKPKKSVVVKKKKFKLDKDNGVTPGEKMLTVPHITCDPPEERRLDHFSVDGYDSSVRKSPTLLEVSMPHFMRTNSFAEDLDLEGETLLTPITHISQ'
+Found 4 residue gap between ASP 537   J 9   and ILE 542   J 9  , with sequence 'VRDV'
+Found unresolved C-terminal with 69 residues after ARG 562   J 9  , with sequence LDQSIGKPSLFISVSEKSKDRGSNTIGARLNRVEDKVTQLDQRLALITDMLHQLLSLHSNSLEVLFQGP
+Found unresolved N-terminal with 5 residues before THR 6   K 7  , with sequence 'MADQL'
+Found unresolved N-terminal with 52 residues before ARG 53   L 8  , with sequence 'METTNGTETWYESLHAVLKALNATLHSNLLCRPGPGLGPDNQTEERRASLPG'
+Found unresolved C-terminal with 11 residues after TYR 92   L 8  , with sequence HVYIKNRVSMI
+Warning: There was a problem building some missing pieces, built as much as was possible
+Warning: OEPlaceHydrogens: mol DesignUnit Components has heavy atoms ' OD1 ASP 21   B 1  ' and ' OE1 GLU 32   B 1  ' too close 0.49 < 0.5A
+Warning: Unable to add protons to DesignUnit: 6V01(ABCDEFGHIJKL)__DU__biounit
+Warning: Due to lack of protons, unable to add partial charges and radii to DesignUnit: 6V01(ABCDEFGHIJKL)__DU__biounit
+Warning: Failed to find a pocket associated with the input predicate
+Warning: Failed, no pocket found with site residue predicate
+Warning: Unable to parse and utilize specified site residue HIS:549: :A to define site in 6V01 - skipping
+Fatal: No design units generated from: 6V01.pdb
