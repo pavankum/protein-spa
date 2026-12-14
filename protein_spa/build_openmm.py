@@ -49,10 +49,6 @@ LOOP_ATTEMPTS = 3
 _BONDS = {("N", "CA"): 1.46, ("CA", "C"): 1.52, ("C", "O"): 1.23, ("CA", "CB"): 1.53}
 
 
-def _xyz(atoms: dict, name: str):
-    return atoms.get(name)
-
-
 def _chirality_sign(atoms: dict):
     n, ca, c, cb = (atoms.get(x) for x in ("N", "CA", "C", "CB"))
     if any(v is None for v in (n, ca, c, cb)):

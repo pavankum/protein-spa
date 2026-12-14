@@ -25,10 +25,6 @@ def res_label(chain: str, res: gemmi.Residue) -> str:
     return f"{shown} {res.seqid.num}{icode} ({chain})"
 
 
-def res_key(chain: str, res: gemmi.Residue) -> tuple:
-    return (chain, res.seqid.num, res.seqid.icode.strip(), res.name)
-
-
 def is_protein_residue(res: gemmi.Residue) -> bool:
     """Amino-acid residue that is part of the polymer (standard or modified)."""
     if res.name in STANDARD_AA or res.name in AMBER_VARIANTS:

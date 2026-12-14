@@ -110,7 +110,8 @@ def _norm_keys(keys) -> set:
 class SpruceBackend:
     name = "OpenEye Spruce"
 
-    def __init__(self):
+    def __init__(self, flips: bool = True):
+        self.flips = flips
         ok, why = available()
         if not ok:
             raise RuntimeError(why)
@@ -204,6 +205,8 @@ class SpruceBackend:
         pred = _IndexPred.make(bypass)
         opts = oechem.OEPlaceHydrogensOptions()
         opts.SetBypassPredicate(pred)
+        if not self.flips:
+            opts.SetNoFlipPredicate(oechem.OEIsTrueAtom())
         details = oechem.OEPlaceHydrogensDetails()
         with _Capture() as cap:
             ok = oechem.OEPlaceHydrogens(mol, details, opts)
@@ -353,7 +356,7 @@ def _charge(state: str) -> int:
 
 def _better_tautomer(st: gemmi.Structure, key: tuple) -> str:
     """HID or HIE: keep the ring N-H whose hydrogen makes the shorter hydrogen bond."""
-    import numpy as np
+    import numpy as np  # noqa: F401  (kept local: only needed for the distance comparison below)
     chain, num, icode = key
     res = next((r for ch in st[0] if ch.name == chain for r in ch
                 if r.seqid.num == num and r.seqid.icode == icode), None)

@@ -13,8 +13,9 @@ from dataclasses import dataclass, field
 import gemmi
 import numpy as np
 
-from .chem import (AMBIGUOUS_EXCIPIENTS, COFACTORS, EXCIPIENTS, GLYCANS, ION_CHARGE,
+from .chem import (COFACTORS, EXCIPIENTS, GLYCANS, ION_CHARGE,
                    LIPIDS, METAL_ELEMENTS, STRUCTURAL_METALS, WATER)
+from .chem import expected_heavy
 from .structure import coords, is_protein_residue, min_distance
 
 UNKNOWN_CODES = frozenset({"UNL", "UNX", "UNK"})
@@ -34,6 +35,8 @@ class Component:
     covalent_to: list[str] = field(default_factory=list)
     coordination: list[str] = field(default_factory=list)  # for metals
     is_ligand: bool = False
+    occupancy: float = 1.0  # lowest atom occupancy
+    b_iso: float = 0.0      # mean atom B-factor
 
     @property
     def label(self) -> str:
@@ -44,9 +47,13 @@ class Component:
         return (self.chain, self.num, self.icode, self.resname)
 
 
-def _kind(res: gemmi.Residue) -> str:
+def _kind(res: gemmi.Residue, extra_additives=frozenset(), extra_cofactors=frozenset()) -> str:
     name = res.name
     heavy = [a for a in res if not a.is_hydrogen()]
+    if name in extra_cofactors:
+        return "cofactor"
+    if name in extra_additives:
+        return "excipient"
     if name in WATER:
         return "water"
     if name in UNKNOWN_CODES:
@@ -95,7 +102,8 @@ def _residues(model: gemmi.Model):
             yield chain.name, res
 
 
-def inventory(st: gemmi.Structure, ligand_spec: str | None, min_ligand_atoms: int = 6) -> list[Component]:
+def inventory(st: gemmi.Structure, ligand_spec: str | None, min_ligand_atoms: int = 6,
+              extra_additives=(), extra_cofactors=(), anchor_xyz=None) -> list[Component]:
     """Classify every non-polymer residue and mark the ligand of interest."""
     model = st[0]
     comps: list[Component] = []
@@ -106,7 +114,9 @@ def inventory(st: gemmi.Structure, ligand_spec: str | None, min_ligand_atoms: in
         heavy = [a for a in res if not a.is_hydrogen()]
         if not heavy:
             continue
-        comp = Component(chain_name, res.name, res.seqid.num, res.seqid.icode.strip(), _kind(res), len(heavy))
+        comp = Component(chain_name, res.name, res.seqid.num, res.seqid.icode.strip(),
+                         _kind(res, frozenset(extra_additives), frozenset(extra_cofactors)), len(heavy),
+                         occupancy=min(a.occ for a in heavy), b_iso=float(np.mean([a.b_iso for a in heavy])))
         comps.append(comp)
         res_of[comp.key] = res
 
@@ -131,8 +141,10 @@ def inventory(st: gemmi.Structure, ligand_spec: str | None, min_ligand_atoms: in
         if c.kind == "ligand_candidate":
             c.kind = "other_ligand" if c.n_heavy >= min_ligand_atoms else "small_molecule"
 
-    # Distances to the ligand of interest.
+    # Distances to the ligand of interest (plus any binding-site residues given as an anchor).
     lig_xyz = coords([a for c in chosen for a in res_of[c.key] if not a.is_hydrogen()])
+    if anchor_xyz is not None and len(anchor_xyz):
+        lig_xyz = np.vstack([lig_xyz, anchor_xyz]) if len(lig_xyz) else anchor_xyz
     if len(lig_xyz):
         for c in comps:
             c.dist = 0.0 if c.is_ligand else min_distance(coords(res_of[c.key]), lig_xyz)
@@ -190,9 +202,16 @@ def _covalent(st, comps, res_of) -> None:
 
 
 def decide(comps: list[Component], waters: str, keep: set[str], remove: set[str],
-           near_cutoff: float) -> None:
-    """Assign the default keep/remove decision and the reason for each component."""
+           near_cutoff: float, water_distance: float | None = None, water_min_occupancy: float | None = None,
+           water_max_b: float | None = None, keep_additives: bool = False, discard_cofactors: bool = False,
+           discard_ions: bool = False, source: str = "") -> None:
+    """Assign the default keep/remove decision and the reason for each component.
+
+    ``source`` names where non-default settings came from (e.g. 'prep_input.json'), for the reasons.
+    """
     has_ligand = any(c.is_ligand for c in comps)
+    via = f" ({source})" if source else ""
+    wdist = water_distance if water_distance is not None else near_cutoff
     for c in comps:
         near = c.dist is not None and c.dist <= near_cutoff
         if c.kind == "ligand":
@@ -201,20 +220,33 @@ def decide(comps: list[Component], waters: str, keep: set[str], remove: set[str]
             if waters == "all":
                 c.decision, c.reason = "keep", "crystallographic water"
             elif waters == "site":
-                c.decision = "keep" if near else "remove"
-                c.reason = f"water {'within' if near else 'beyond'} {near_cutoff:g} Å of the ligand (--waters site)"
+                inside = c.dist is not None and c.dist <= wdist
+                c.decision = "keep" if inside else "remove"
+                c.reason = f"water {'within' if inside else 'beyond'} {wdist:g} Å of the site{via or ' (--waters site)'}"
             else:
-                c.decision, c.reason = "remove", "--waters none"
+                c.decision, c.reason = "remove", f"waters not kept{via or ' (--waters none)'}"
+            if c.decision == "keep" and water_min_occupancy is not None and c.occupancy < water_min_occupancy:
+                c.decision, c.reason = "remove", f"water occupancy below {water_min_occupancy:g}{via}"
+            if c.decision == "keep" and water_max_b is not None and c.b_iso > water_max_b:
+                c.decision, c.reason = "remove", f"water B-factor above {water_max_b:g} Å²{via}"
         elif c.kind in ("metal", "ion"):
-            c.decision = "keep"
-            c.reason = ("metal bound to the structure" if len(c.coordination) >= 2 else "crystallographic ion")
+            if discard_ions:
+                c.decision, c.reason = "remove", f"crystallographic ions not kept{via}"
+            else:
+                c.decision = "keep"
+                c.reason = ("metal bound to the structure" if len(c.coordination) >= 2 else "crystallographic ion")
         elif c.kind == "excipient":
             if c.covalent_to:
                 c.decision, c.reason = "keep", "covalently attached, so not a free additive"
+            elif keep_additives:
+                c.decision, c.reason = "keep", f"crystallisation additive kept{via}"
             else:
                 c.decision, c.reason = "remove", "crystallisation additive, absent from the assay"
         elif c.kind == "cofactor":
-            c.decision, c.reason = "keep", "cofactor; removing it can collapse its cavity"
+            if discard_cofactors:
+                c.decision, c.reason = "remove", f"cofactors not kept{via}"
+            else:
+                c.decision, c.reason = "keep", "cofactor; removing it can collapse its cavity"
         elif c.kind == "glycan":
             if has_ligand and not near:
                 c.decision, c.reason = "remove", f"distal glycan, {c.dist:.0f} Å from the ligand"
@@ -230,12 +262,52 @@ def decide(comps: list[Component], waters: str, keep: set[str], remove: set[str]
             c.decision, c.reason = "keep", "nucleic acid"
         else:  # unknown
             c.decision, c.reason = "remove", "unidentified atoms or ligand without defined chemistry"
-        if c.resname in keep:
-            c.decision, c.reason = "keep", f"{c.reason}; kept by --keep"
-        if c.resname in remove and not c.is_ligand:
-            c.decision, c.reason = "remove", f"{c.reason}; removed by --remove"
+        if c.resname in keep and c.decision != "keep":
+            c.decision, c.reason = "keep", f"{c.reason}; kept by request{via or ' (--keep)'}"
+        if c.resname in remove and not c.is_ligand and c.decision != "remove":
+            c.decision, c.reason = "remove", f"{c.reason}; removed by request{via or ' (--remove)'}"
 
 
-def needs_flag_near_ligand(c: Component, site_cutoff: float) -> bool:
-    return c.kind == "excipient" and c.dist is not None and (
-        c.dist <= site_cutoff or c.resname in AMBIGUOUS_EXCIPIENTS and c.dist <= site_cutoff + 2)
+def rank_copies(st: gemmi.Structure, comps: list[Component], criteria: tuple, site_cutoff: float) -> list[dict]:
+    """Rank protein chains (copies in the asymmetric unit) by the requested criteria, best first.
+
+    binding_site_completeness: fraction of expected heavy atoms present within ``site_cutoff`` of the
+    chain's ligand copy; ligand_occupancy: mean occupancy of that copy; mean_site_b_factor: mean B of the
+    site atoms (lower is better). Chains without a ligand copy rank last.
+    """
+    model = st[0]
+    ligs = {}
+    for c in comps:
+        if c.is_ligand:
+            ligs.setdefault(c.chain, []).append(c)
+    rows = []
+    for chain in model:
+        prot = [r for r in chain if is_protein_residue(r)]
+        if not prot:
+            continue
+        copies = ligs.get(chain.name, [])
+        lig_atoms = [a for r in chain for a in r if not a.is_hydrogen()
+                     and any((r.seqid.num, r.seqid.icode.strip(), r.name) == (c.num, c.icode, c.resname) for c in copies)]
+        row = {"chain": chain.name, "has_ligand": bool(copies)}
+        if lig_atoms:
+            lxyz = coords(lig_atoms)
+            site = [r for r in prot if min_distance(coords(r), lxyz) <= site_cutoff]
+            expected = sum(len(expected_heavy(r.name)) for r in site) or 1
+            present = sum(sum(1 for a in r if a.name in expected_heavy(r.name)) for r in site)
+            row["binding_site_completeness"] = present / expected
+            row["ligand_occupancy"] = float(np.mean([a.occ for a in lig_atoms]))
+            site_b = [a.b_iso for r in site for a in r if not a.is_hydrogen()]
+            row["mean_site_b_factor"] = float(np.mean(site_b)) if site_b else float("inf")
+        rows.append(row)
+
+    def key(row):
+        out = [0 if row["has_ligand"] else 1]
+        for crit in criteria:
+            v = row.get(crit)
+            if v is None:
+                out.append(float("inf"))
+            else:
+                out.append(v if crit == "mean_site_b_factor" else -v)
+        return out
+
+    return sorted(rows, key=key)

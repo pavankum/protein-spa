@@ -11,7 +11,8 @@ import math
 import gemmi
 import numpy as np
 
-from .chem import BACKBONE, SIDECHAIN_HEAVY, WATER
+from . import checks
+from .chem import WATER
 from .structure import coords, is_protein_residue, is_xray, min_distance, res_label
 
 RESOLUTION_MAX = 3.5
@@ -104,27 +105,6 @@ def assess_global(meta, checklist, log) -> dict:
     return out
 
 
-def _gaps(model: gemmi.Model, st: gemmi.Structure):
-    """Yield (chain, residue_before, residue_after, n_missing or None)."""
-    for chain in model:
-        prot = [r for r in chain if is_protein_residue(r)]
-        for a, b in zip(prot, prot[1:]):
-            la, lb = a.label_seq, b.label_seq
-            if la is not None and lb is not None:
-                if lb - la > 1:
-                    yield chain.name, a, b, lb - la - 1
-                continue
-            c, n = a.find_atom("C", "*"), b.find_atom("N", "*")
-            if c is None or n is None or c.pos.dist(n.pos) > 2.0:
-                yield chain.name, a, b, None
-
-
-def missing_atoms(res: gemmi.Residue) -> list[str]:
-    expected = BACKBONE + SIDECHAIN_HEAVY.get(res.name, ())
-    present = {a.name for a in res}
-    return [n for n in expected if n not in present]
-
-
 def assess_local(st, sel, comps, meta, validation, checklist, log, site_cutoff, near_cutoff,
                  target_smiles=None, ligand_smiles=None) -> dict:
     """Binding-site criteria II.6-II.14 around the ligand of interest."""
@@ -207,11 +187,12 @@ def assess_local(st, sel, comps, meta, validation, checklist, log, site_cutoff, 
 
     # II.9 completeness near the ligand.
     near_gaps = []
-    for chain_name, a, b, n in _gaps(model, sel):
-        d = min(min_distance(coords(a), lig_xyz), min_distance(coords(b), lig_xyz))
-        if d <= near_cutoff:
-            near_gaps.append((chain_name, a, b, n, d))
-    near_missing = [(c, r, d, missing_atoms(r)) for c, r, d in near_res if missing_atoms(r)]
+    for ch in model:
+        for g in checks.chain_gaps(sel, ch):
+            d = min(min_distance(coords(g.before), lig_xyz), min_distance(coords(g.after), lig_xyz))
+            if d <= near_cutoff:
+                near_gaps.append((g.chain, g.before, g.after, g.n_missing, d))
+    near_missing = [(c, r, d, checks.missing_atoms(r)) for c, r, d in near_res if checks.missing_atoms(r)]
     out["gaps_near_ligand"] = [f"{a.seqid.num}-{b.seqid.num} ({c})" for c, a, b, _, _ in near_gaps]
     out["missing_atoms_near_ligand"] = [res_label(c, r) for c, r, _, _ in near_missing]
     if not near_gaps and not near_missing:

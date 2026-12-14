@@ -24,6 +24,10 @@ from .structure import is_protein_residue
 ENGINES = ("openmm", "gromacs", "amber", "lammps")
 # Ions with OpenFF Sage parameters (library charges and Joung-Cheatham vdW for TIP3P).
 SAGE_IONS = {"LI": 1, "NA": 1, "K": 1, "RB": 1, "CS": 1, "F": -1, "CL": -1, "BR": -1, "IOD": -1}
+ION_ELEMENT = {"LI": "Li", "NA": "Na", "K": "K", "RB": "Rb", "CS": "Cs", "F": "F", "CL": "Cl", "BR": "Br",
+               "IOD": "I"}
+ION_TEXT = {"LI": "Li+", "NA": "Na+", "K": "K+", "RB": "Rb+", "CS": "Cs+", "F": "F−", "CL": "Cl−", "BR": "Br−",
+            "IOD": "I−"}
 WATER_MOLARITY = 55.5
 
 
@@ -34,7 +38,11 @@ class ParamOptions:
     padding_nm: float = 1.0
     box_shape: str = "cube"          # cube | dodecahedron | octahedron
     salt_mM: float | None = None     # None -> 150 mM, flagged as an assumption
-    salt_method: str = "neutralize"  # neutralize (then add salt) | sltcap
+    salt_method: str = "neutralize"  # neutralize (then add salt) | neutralize_inclusive | sltcap
+    neutralize: bool = True
+    cation: str = "NA"
+    anion: str = "CL"
+    box_size_nm: tuple | None = None  # fixed box edges instead of padding
     ion_min_distance: float = 5.0    # Å from protein, ligands and cofactors
     ligand_ff: str = "openff-2.2.1.offxml"
     protein_ff: str = "ff14sb_off_impropers_0.0.4.offxml"
@@ -82,9 +90,22 @@ def _pdb_names(final: gemmi.Structure) -> gemmi.Structure:
     return st
 
 
-def ion_counts(n_water: int, conc_molar: float, charge: int, method: str) -> tuple[int, int]:
-    """Numbers of Na+ and Cl- that neutralise ``charge`` and give the salt concentration."""
+def ion_counts(n_water: int, conc_molar: float, charge: int, method: str,
+               neutralize: bool = True) -> tuple[int, int]:
+    """Numbers of cations and anions for the salt concentration, neutralising ``charge`` if asked.
+
+    neutralize: counter-ions first, then salt pairs on top. neutralize_inclusive: the salt
+    concentration already counts the counter-ions. sltcap: screening-layer-tally correction.
+    """
     n0 = int(round(conc_molar * n_water / WATER_MOLARITY))
+    if not neutralize:
+        return n0, n0
+    if method == "neutralize_inclusive":
+        if charge <= 0:
+            n_plus = max(n0, -charge)
+            return n_plus, n_plus + charge
+        n_minus = max(n0, charge)
+        return n_minus - charge, n_minus
     if method == "sltcap" and n0 > 0:
         x = charge / (2.0 * n0)
         n_plus = int(round(n0 * (math.sqrt(1.0 + x * x) - x)))
@@ -107,8 +128,12 @@ def solvate(text: str, charge: int, popts: ParamOptions, log) -> tuple[str, dict
     ff = fixer._createForceField(pdb.topology, True)
     modeller = Modeller(pdb.topology, pdb.positions)
     n_before = sum(1 for r in modeller.topology.residues() if r.name in WATER)
-    modeller.addSolvent(ff, model="tip3p", padding=popts.padding_nm * unit.nanometer,
-                        boxShape=popts.box_shape, neutralize=False, ionicStrength=0 * unit.molar)
+    if popts.box_size_nm:
+        modeller.addSolvent(ff, model="tip3p", boxSize=Vec3(*popts.box_size_nm) * unit.nanometer,
+                            neutralize=False, ionicStrength=0 * unit.molar)
+    else:
+        modeller.addSolvent(ff, model="tip3p", padding=popts.padding_nm * unit.nanometer,
+                            boxShape=popts.box_shape, neutralize=False, ionicStrength=0 * unit.molar)
     pos = np.array(modeller.positions.value_in_unit(unit.angstrom))
     residues = list(modeller.topology.residues())
     waters = [r for r in residues if r.name in WATER]
@@ -116,7 +141,7 @@ def solvate(text: str, charge: int, popts: ParamOptions, log) -> tuple[str, dict
     solute = np.array([pos[a.index] for r in residues if r.name not in WATER for a in r.atoms()
                        if a.element is not None and a.element.symbol != "H"])
     conc = (popts.salt_mM if popts.salt_mM is not None else 150.0) / 1000.0
-    n_plus, n_minus = ion_counts(len(waters), conc, charge, popts.salt_method)
+    n_plus, n_minus = ion_counts(len(waters), conc, charge, popts.salt_method, popts.neutralize)
     rng = np.random.default_rng(popts.seed)
     oxygens = {r: pos[next(a.index for a in r.atoms() if a.element.symbol == "O")] for r in added}
     min_dist = popts.ion_min_distance
@@ -145,7 +170,8 @@ def solvate(text: str, charge: int, popts: ParamOptions, log) -> tuple[str, dict
     chain = ions.addChain("I")
     ion_pos = []
     for i, xyz in enumerate(chosen_xyz):
-        name, element = ("NA", Element.getBySymbol("Na")) if i < n_plus else ("CL", Element.getBySymbol("Cl"))
+        name = popts.cation if i < n_plus else popts.anion
+        element = Element.getBySymbol(ION_ELEMENT[name])
         res = ions.addResidue(name, chain)
         ions.addAtom(name, element, res)
         ion_pos.append(Vec3(*(xyz / 10.0)))
@@ -230,14 +256,23 @@ def run(final: gemmi.Structure, ligchem: dict, charge: float, membrane: bool, po
         with _timed(popts, "solvate"):
             text, sinfo = solvate(text, q, popts, log)
         info.update(sinfo)
-        conc_text = f"{sinfo['conc_M'] * 1000:g} mM NaCl" + ("" if popts.salt_mM is not None else " (assumed)")
-        log.added(f"{sinfo['waters_added']:,} TIP3P waters added in a {popts.box_shape} box with "
-                  f"{popts.padding_nm:g} nm padding ({sinfo['n_atoms']:,} atoms in total)", ("VI.1", "VI.5"))
-        method = ("SLTCAP" if popts.salt_method == "sltcap" else "neutralise, then add salt")
-        log.added(f"{sinfo['na']} Na+ and {sinfo['cl']} Cl− replace waters at least {sinfo['ion_min_distance']:g} Å "
-                  f"from the solute: neutralises {q:+d} and gives {conc_text} ({method})", ("VI.3", "VI.4"))
+        cat, an = ION_TEXT[popts.cation], ION_TEXT[popts.anion]
+        conc_text = (f"{sinfo['conc_M'] * 1000:g} mM {cat.rstrip('+')}{an.rstrip('−')}"
+                     + ("" if popts.salt_mM is not None else " (assumed)"))
+        box = (f"a {' × '.join(f'{x:g}' for x in popts.box_size_nm)} nm box" if popts.box_size_nm
+               else f"a {popts.box_shape} box with {popts.padding_nm:g} nm padding")
+        log.added(f"{sinfo['waters_added']:,} TIP3P waters added in {box} ({sinfo['n_atoms']:,} atoms in total)",
+                  ("VI.1", "VI.5"))
+        method = {"sltcap": "SLTCAP", "neutralize_inclusive": "salt count includes the counter-ions"}.get(
+            popts.salt_method, "neutralise, then add salt")
+        what = f"neutralises {q:+d} and gives {conc_text}" if popts.neutralize else f"gives {conc_text}, not neutralised"
+        log.added(f"{sinfo['na']} {cat} and {sinfo['cl']} {an} replace waters at least {sinfo['ion_min_distance']:g} Å "
+                  f"from the solute: {what} ({method})", ("VI.3", "VI.4"))
+        if not popts.neutralize and q:
+            log.review(f"The system keeps a net charge of {q:+d} (neutralisation switched off); PME then adds a "
+                       "uniform neutralising background", ("VI.3",))
         if popts.salt_mM is None:
-            log.review("Assay salt not given: 150 mM NaCl assumed; pass --salt to match the assay", ("VI.3", "I.3"))
+            log.review("Assay salt not given: 150 mM assumed; set it to match the assay", ("VI.3", "I.3"))
         if sinfo["ion_min_distance"] < popts.ion_min_distance:
             log.review(f"Ions had to be placed closer than {popts.ion_min_distance:g} Å to the solute; enlarge the "
                        "box with --padding", ("VI.4",))
@@ -362,8 +397,9 @@ def _checklist(checklist, info, popts, solvated, exported, method, readback_ok) 
                   "(OpenMM); JSON round trip " + ("identical." if readback_ok else "differs."))
     checklist.set("VI.1", "PASS", "TIP3P, as parameterised in Sage and recommended with ff14SB.")
     if solvated:
-        checklist.set("VI.3", "PASS" if popts.salt_mM is not None else "REVIEW",
-                      f"Neutralised, then NaCl to {info['conc_M'] * 1000:g} mM "
+        checklist.set("VI.3", "PASS" if popts.salt_mM is not None and popts.neutralize else "REVIEW",
+                      f"{'Neutralised; ' if popts.neutralize else 'Not neutralised; '}{ION_TEXT[popts.cation]}/"
+                      f"{ION_TEXT[popts.anion]} at {info['conc_M'] * 1000:g} mM "
                       f"({'given' if popts.salt_mM is not None else 'assumed'}); method: {popts.salt_method}.")
         checklist.set("VI.4", "PASS" if info["ion_min_distance"] >= popts.ion_min_distance else "REVIEW",
                       f"Ions placed at least {info['ion_min_distance']:g} Å from the solute.")

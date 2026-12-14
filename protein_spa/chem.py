@@ -41,6 +41,11 @@ AMBER_VARIANTS = {
     "CYX": "CYS", "CYM": "CYS",
 }
 CAPS = frozenset({"ACE", "NME", "NMA"})
+# Every residue name that stands for a standard amino acid -> that amino acid
+# (AMBER and CHARMM protonation names, and selenomethionine).
+RESIDUE_PARENT = {**AMBER_VARIANTS, "HSD": "HIS", "HSE": "HIS", "HSP": "HIS", "MSE": "MET"}
+AMINO_NAMES = STANDARD_AA | frozenset(RESIDUE_PARENT)
+NUCLEIC = frozenset({"A", "C", "G", "U", "T", "DA", "DC", "DG", "DT", "DU", "ADE", "CYT", "GUA", "THY", "URA"})
 
 # Modified residues with an unambiguous standard parent that differs only by
 # an atom substitution, so they can be converted without losing information.
@@ -48,7 +53,7 @@ CONVERTIBLE_MODIFIED = {
     "MSE": ("MET", {"SE": ("SD", "S")}),  # selenomethionine -> methionine
 }
 
-WATER = frozenset({"HOH", "WAT", "DOD", "H2O", "SOL", "TIP3", "TIP"})
+WATER = frozenset({"HOH", "WAT", "DOD", "H2O", "SOL", "TIP", "TIP3", "TIP3P", "TIP4", "TIP4P", "OPC"})
 
 # Monatomic ions: residue name -> formal charge.
 ION_CHARGE = {
@@ -97,6 +102,8 @@ GLYCANS = frozenset({
 LIPIDS = frozenset({
     "OLC", "OLA", "OLB", "PLM", "MYR", "STE", "CLR", "CHD", "Y01", "POV", "PCW",
     "PEE", "PEF", "PGW", "LHG", "CDL", "LDA", "DPC", "D10", "D12", "UND", "HEX",
+    "POPC", "POPE", "POPG", "POPS", "DOPC", "DOPE", "DPPC", "DMPC", "DLPC", "CHL1", "CHOL",
+    "PIP2", "PIP3", "PT5", "PIO", "LPP",
 })
 
 # Titratable residues with ff14SB variants: name -> (state if protonated,
@@ -125,3 +132,18 @@ STATE_WORDS = {
 VDW = {"H": 1.10, "C": 1.70, "N": 1.55, "O": 1.52, "S": 1.80, "P": 1.80,
        "F": 1.47, "Cl": 1.75, "Br": 1.85, "I": 1.98, "Se": 1.90}
 POLAR = frozenset({"N", "O"})
+
+
+# Polymer atoms that are not side-chain atoms: protein backbone, plus the nucleic-acid backbone.
+POLYMER_BACKBONE = frozenset(BACKBONE) | {"OXT", "P", "OP1", "OP2", "O5'", "C5'", "C4'", "C3'", "O3'"}
+
+
+def parent(name: str) -> str:
+    """Standard amino-acid name for a residue name: HID -> HIS, MSE -> MET; other names unchanged."""
+    return RESIDUE_PARENT.get(name, name)
+
+
+def expected_heavy(name: str) -> tuple:
+    """Heavy-atom names of a complete standard amino acid (no OXT); () for any other residue."""
+    p = parent(name)
+    return BACKBONE + SIDECHAIN_HEAVY[p] if p in SIDECHAIN_HEAVY else ()

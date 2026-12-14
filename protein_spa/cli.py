@@ -4,12 +4,37 @@ from __future__ import annotations
 
 import argparse
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
+from . import config
 from .pipeline import DEFAULT_PH, Options, analyse, run
+
+# The settings file used when --config is not given (edit it, or pass --config FILE).
+DEFAULT_CONFIG = Path(__file__).with_name("data") / "prep_input.json"
+
+# Command-line flags and the Options field each one sets. A flag given explicitly wins over the file.
+_FLAG_TO_OPTION = {
+    "--ph": "ph", "--salt": "salt_mM", "--chains": "chains", "--assembly": "assembly",
+    "--ligand": "ligand", "--keep": "keep", "--remove": "remove", "--waters": "waters",
+    "--predicted": "predicted", "--plddt-cutoff": "plddt_cutoff", "--site-cutoff": "site_cutoff",
+    "--outdir": "outdir", "-o": "outdir", "--name": "name", "--backend": "backend",
+    "--max-loop": "max_loop", "--no-loops": "build_loops", "--pka-margin": "pka_margin",
+    "--ligand-protonation": "ligand_protonation", "--residue-names": "residue_names",
+    "--no-parametrize": "parametrize", "--engines": "engines", "--solvate": "solvate",
+    "--padding": "padding_nm", "--box-shape": "box_shape", "--salt-method": "salt_method",
+    "--ion-distance": "ion_min_distance", "--ligand-ff": "ligand_ff", "--protein-ff": "protein_ff",
+    "--charge-method": "charge_method", "--seed": "seed",
+}
+
 
 
 def _common(p: argparse.ArgumentParser) -> None:
+    cfg = p.add_argument_group("settings file (prep_input.json)")
+    cfg.add_argument("--config", type=Path,
+                     help="settings file to read (default: the bundled protein_spa/data/prep_input.json)")
+    cfg.add_argument("--no-config", action="store_true",
+                     help="ignore the settings file: command-line options and built-in defaults only")
     p.add_argument("source", help="PDB ID (downloaded from the RCSB), or a .pdb/.ent/.cif file (optionally .gz)")
     sel = p.add_argument_group("selection (checklist Part I)")
     sel.add_argument("--chains", help="comma-separated chains to keep (after assembly generation)")
@@ -117,6 +142,12 @@ def main(argv=None) -> int:
 
     args = parser.parse_args(argv)
     opts = _options(args)
+    if not args.no_config:
+        try:
+            opts = _apply_config(args, opts)
+        except (ValueError, OSError) as exc:
+            print(f"protein-spa: error: {exc}", file=sys.stderr)
+            return 2
     try:
         if args.command == "inspect":
             return _inspect(opts)
@@ -137,6 +168,23 @@ def main(argv=None) -> int:
             print(f"  {key:16s} {p}")
     print(f"{review} item(s) need your review: see {paths['log'].name}")
     return 0
+
+
+def _apply_config(args, opts: Options) -> Options:
+    """Merge the settings file into ``opts``; the file's own decisions and warnings travel with the options."""
+    given = {"source"}
+    for token in sys.argv[1:]:
+        flag = token.split("=", 1)[0]
+        if flag in _FLAG_TO_OPTION:
+            given.add(_FLAG_TO_OPTION[flag])
+    path = Path(args.config or DEFAULT_CONFIG)
+    if not path.is_file():
+        raise ValueError(f"settings file not found: {path}")
+    result = config.apply(path, opts, given)
+    result.options.extra["config"] = {"path": str(result.path),
+                                      "settings": [asdict(x) for x in result.settings],
+                                      "warnings": list(result.warnings)}
+    return result.options
 
 
 def _inspect(opts: Options) -> int:

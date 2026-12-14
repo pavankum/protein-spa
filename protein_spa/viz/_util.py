@@ -1,15 +1,19 @@
-"""Small shared helpers: errors, names, JSON output, file signatures."""
+"""Small helpers for the review tools: errors, output folders, file signatures.
+
+Name, time and JSON helpers are shared with preparation and come from
+``protein_spa.util``; they are re-exported here so the review modules import them
+from the same place as before.
+"""
 
 from __future__ import annotations
 
-import json
 import os
-import re
 import sys
 from contextlib import contextmanager
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from protein_spa.util import now_iso, sanitize_name, write_json  # noqa: F401  (re-exported)
 
 ASSETS = Path(__file__).with_name("assets")
 
@@ -24,22 +28,6 @@ MOLSTAR_CSS_SRI = "sha384-D+V6b5rE0GHUfqRo0agsDJDSHDL0nCHDP4pdeWPVF/BoNpV+CGVWfN
 def error(code: str, message: str, hints: list[str] | None = None, **extra: Any) -> dict:
     """The one error shape every tool returns instead of raising."""
     return {"success": False, "error_code": code, "message": message, "hints": hints or [], **extra}
-
-
-def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
-def sanitize_name(value: str) -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(value).strip())
-    return cleaned.strip("._") or "structure"
-
-
-def write_json(path: Path, data: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, default=str))
-    os.replace(str(tmp), str(path))
 
 
 def signature(path: Path) -> tuple:

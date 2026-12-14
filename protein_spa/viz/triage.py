@@ -15,7 +15,6 @@ practice). Checklist IDs refer to protein_prep_checklist.pdf.
 
 from __future__ import annotations
 
-import math
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -24,25 +23,15 @@ import numpy as np
 
 from protein_spa.viz._util import error
 
-STANDARD_HEAVY = {
-    "ALA": 5, "ARG": 11, "ASN": 8, "ASP": 8, "CYS": 6, "GLN": 9, "GLU": 9, "GLY": 4,
-    "HIS": 10, "ILE": 8, "LEU": 8, "LYS": 9, "MET": 8, "PHE": 11, "PRO": 7, "SER": 6,
-    "THR": 7, "TRP": 14, "TYR": 12, "VAL": 7,
-}
-VARIANTS = {"HID": "HIS", "HIE": "HIS", "HIP": "HIS", "HSD": "HIS", "HSE": "HIS", "HSP": "HIS",
-            "CYX": "CYS", "CYM": "CYS", "ASH": "ASP", "GLH": "GLU", "LYN": "LYS", "MSE": "MET"}
-AMINO = set(STANDARD_HEAVY) | set(VARIANTS)
-NUCLEIC = {"A", "C", "G", "U", "T", "DA", "DC", "DG", "DT", "DU", "ADE", "CYT", "GUA", "THY", "URA"}
-WATER = {"HOH", "WAT", "SOL", "TIP3", "TIP3P", "TIP4", "TIP4P", "OPC", "DOD", "H2O"}
-METALS = {"ZN", "FE", "FE2", "CU", "CU1", "MN", "MG", "CA", "CO", "NI", "CD", "HG", "NA", "K"}
-STRUCTURAL_METALS = METALS - {"NA", "K"}
-CAPS = {"ACE", "NME", "NMA", "NH2"}
-LIPIDS = {"POPC", "POPE", "POPG", "POPS", "DOPC", "DOPE", "DPPC", "DMPC", "DLPC", "CHL1", "CHOL", "CLR",
-          "PIP2", "PIP3", "PT5", "PIO", "PCW", "LHG", "PEE", "PGW", "OLA", "OLC", "LPP", "Y01", "PLM", "MYR"}
-EXCIPIENTS = {"GOL", "EDO", "PEG", "PGE", "PG4", "1PE", "P6G", "SO4", "PO4", "ACT", "DMS", "FMT", "MPD",
-              "TRS", "EPE", "MES", "BME", "CL", "IOD", "BR", "NO3", "SCN", "IMD", "CIT", "TLA", "MLI",
-              "ACY", "AZI", "NH4", "BU3", "PE4", "12P", "15P", "HEZ", "IPA", "EOH", "MOH"}
-BACKBONE = {"N", "CA", "C", "O", "OXT", "P", "OP1", "OP2", "O5'", "C5'", "C4'", "C3'", "O3'"}
+from protein_spa.chem import (AMINO_NAMES, CAPS as _PREP_CAPS, EXCIPIENTS, LIPIDS, NUCLEIC,
+                              POLYMER_BACKBONE, RESIDUE_PARENT, STRUCTURAL_METALS, WATER, expected_heavy)
+
+# Residue vocabularies are shared with preparation (protein_spa.chem); review adds amide caps.
+VARIANTS = RESIDUE_PARENT
+AMINO = AMINO_NAMES
+CAPS = _PREP_CAPS | {"NH2"}
+METALS = STRUCTURAL_METALS | {"NA", "K"}
+BACKBONE = POLYMER_BACKBONE
 CLASH_CUTOFF = 2.2      # heavy-atom overlap, Angstrom
 SEVERE_CLASH = 1.5
 METAL_LIGAND_CUTOFF = 2.8
@@ -269,9 +258,8 @@ def triage_structure(structure_file: str, max_findings_per_category: int = 200) 
                      f"{what}. Model it, or cap both ends (ACE/NME) away from the binding site.",
                      ends, "III.2, III.3", "[D] Hahn §5.1.1 p.15 for loops/caps; detection [G]")
     for r in polymer_residues:
-        canonical = VARIANTS.get(r["resname"], r["resname"])
-        expected = STANDARD_HEAVY.get(canonical)
-        if expected is None:
+        expected = len(expected_heavy(r["resname"]))
+        if not expected:
             continue
         present = {atoms["name"][i] for i in r["atoms"] if heavy[i] and atoms["name"][i] != "OXT"}
         if r["resname"] == "MSE":

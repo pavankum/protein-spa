@@ -15,14 +15,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import gemmi
-import numpy as np
 
-from .chem import STATE_WORDS
+from . import checks
 from .structure import coords, is_protein_residue, min_distance, res_label
+from .util import near_text
 
-DISULFIDE_MAX = 2.5
-DISULFIDE_SUSPECT = 3.0
-METAL_BOND_MAX = 2.8
 
 
 @dataclass
@@ -37,15 +34,31 @@ class ResState:
     forced: bool = False  # True if the H-placement step must not change it
 
 
-def run_propka(pdb_path: Path) -> tuple[dict, str]:
-    """Run PROPKA on a heavy-atom protein PDB; returns {(chain, num, resname): pKa} and a version string."""
+def run_propka(pdb_path: Path, pka_file: Path | None = None) -> tuple[dict, str]:
+    """Run PROPKA on a heavy-atom protein PDB; returns {(chain, num, resname): pKa} and a version string.
+
+    With ``pka_file``, PROPKA's own .pka report is written there as well.
+    """
+    import os
+    import shutil
+
     import propka
     import propka.run
 
     logging.getLogger("propka").setLevel(logging.ERROR)
     buf = io.StringIO()
-    with redirect_stdout(buf), redirect_stderr(buf):
-        mol = propka.run.single(str(pdb_path), optargs=["--quiet"], write_pka=False)
+    cwd = os.getcwd()
+    try:
+        os.chdir(Path(pdb_path).parent)  # PROPKA writes its .pka next to the working directory
+        with redirect_stdout(buf), redirect_stderr(buf):
+            mol = propka.run.single(str(pdb_path), optargs=["--quiet"], write_pka=pka_file is not None)
+    finally:
+        os.chdir(cwd)
+    if pka_file is not None:
+        produced = Path(pdb_path).with_suffix(".pka")
+        if produced.exists():
+            Path(pka_file).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(produced, pka_file)
     out = {}
     for group in mol.conformations["AVR"].groups:
         if group.residue_type in ("ASP", "GLU", "HIS", "LYS", "CYS", "TYR", "ARG", "N+", "C-"):
@@ -75,41 +88,57 @@ def write_protein_heavy(st: gemmi.Structure, path: Path) -> None:
 
 
 def disulfides(st: gemmi.Structure) -> tuple[list, list]:
-    sg = [(ch.name, r, r.find_atom("SG", "*")) for ch in st[0] for r in ch if r.name == "CYS"]
-    sg = [x for x in sg if x[2] is not None]
-    bonds, suspects = [], []
-    for i in range(len(sg)):
-        for j in range(i + 1, len(sg)):
-            d = sg[i][2].pos.dist(sg[j][2].pos)
-            if d < DISULFIDE_MAX:
-                bonds.append((sg[i][0], sg[i][1], sg[j][0], sg[j][1], d))
-            elif d < DISULFIDE_SUSPECT:
-                suspects.append((sg[i][0], sg[i][1], sg[j][0], sg[j][1], d))
-    return bonds, suspects
+    """SG pairs as (chain, residue, chain, residue, distance): bonds (< 2.5 Å) and suspects (2.5–3.0 Å)."""
+    model = st[0]
+
+    def row(d, a, b):
+        return (model[a[0]].name, model[a[0]][a[1]], model[b[0]].name, model[b[0]][b[1]], d)
+
+    bonds, suspects = checks.disulfide_pairs(st)
+    return [row(*x) for x in bonds], [row(*x) for x in suspects]
 
 
 def metal_ligands(st: gemmi.Structure, metal_keys: set) -> dict:
     """{(chain, num, icode): set(atom names bound to a kept metal)} for protein residues."""
-    metals = [a for ch in st[0] for r in ch
-              if (ch.name, r.seqid.num, r.seqid.icode.strip(), r.name) in metal_keys for a in r]
+    model = st[0]
+    contacts = checks.metal_contacts(st, lambda c, r, a: (c, r.seqid.num, r.seqid.icode.strip(), r.name) in metal_keys)
     out: dict = {}
-    if not metals:
-        return out
-    mxyz = coords(metals)
-    for ch in st[0]:
-        for r in ch:
-            if not is_protein_residue(r):
-                continue
-            for a in r:
-                if a.element.name in ("N", "O", "S"):
-                    if np.min(np.linalg.norm(mxyz - np.array([a.pos.x, a.pos.y, a.pos.z]), axis=1)) < METAL_BOND_MAX:
-                        out.setdefault((ch.name, r.seqid.num, r.seqid.icode), set()).add(a.name)
+    for shell in contacts.values():
+        for (ci, ri, ai), _d in shell:
+            res = model[ci][ri]
+            if is_protein_residue(res):
+                out.setdefault((model[ci].name, res.seqid.num, res.seqid.icode), set()).add(res[ai].name)
     return out
 
 
+_OVERRIDE_STATES = {"HID", "HIE", "HIP", "ASH", "ASP", "GLH", "GLU", "LYN", "LYS", "CYM", "CYS", "CYX"}
+
+
+def _ref_key(ref) -> tuple:
+    """Residue reference from settings: {'chain','resnum'[,'resname']} or 'A:145' / 'A:HIS:145'."""
+    if isinstance(ref, dict):
+        return (str(ref["chain"]), int(ref["resnum"]), str(ref.get("icode") or " "))
+    from .clean import parse_residue_ref
+    return parse_residue_ref(ref)
+
+
 def decide(st: gemmi.Structure, pkas: dict, ph: float, metal_keys: set, lig_xyz, margin: float,
-           site_cutoff: float, log) -> dict:
-    """Return {(chain, num, icode): ResState} for every titratable residue."""
+           site_cutoff: float, log, overrides=(), exclude=(), his_ambiguous: str | None = None) -> dict:
+    """Return {(chain, num, icode): ResState} for every titratable residue.
+
+    ``overrides``: residues with a state set by hand ({'chain','resnum','state'}); ``exclude``: residues kept
+    in their standard state regardless of PROPKA; ``his_ambiguous``: tautomer for histidines whose pKa is
+    within ``margin`` of the pH (e.g. 'HIE'), instead of leaving it to the hydrogen optimiser.
+    """
+    forced_states = {}
+    for ov in overrides or ():
+        state = str(ov.get("state") or ov.get("protonation_state") or ov.get("variant") or "").upper()
+        if state not in _OVERRIDE_STATES:
+            log.review(f"Protonation override {ov} has no recognised state ({', '.join(sorted(_OVERRIDE_STATES))})",
+                       ("III.7",))
+            continue
+        forced_states[_ref_key(ov)] = state
+    excluded = {_ref_key(x) for x in exclude or ()}
     bonds, suspects = disulfides(st)
     in_ss = set()
     for c1, r1, c2, r2, d in bonds:
@@ -135,6 +164,15 @@ def decide(st: gemmi.Structure, pkas: dict, ph: float, metal_keys: set, lig_xyz,
             pka = pkas.get((ch.name, r.seqid.num, r.name))
             atoms_bound = bound.get(key, set())
             state, reason, forced = None, "", False
+            if key in forced_states:
+                state, reason, forced = forced_states.pop(key), "set in the settings (residue override)", True
+                states[key] = ResState(key, r.name, label, state, pka, d, reason, forced)
+                continue
+            if key in excluded:
+                default = {"HIS": "HIS"}.get(r.name, r.name)
+                states[key] = ResState(key, r.name, label, default, pka, d, "excluded from titration in the settings",
+                                       False)
+                continue
             if r.name == "CYS" and key in in_ss:
                 state, reason, forced = "CYX", "disulfide bond", True
             elif r.name == "CYS" and "SG" in atoms_bound:
@@ -169,16 +207,17 @@ def decide(st: gemmi.Structure, pkas: dict, ph: float, metal_keys: set, lig_xyz,
                                    "deprotonated tyrosine; kept neutral", ("III.7",), distance=d)
                 reason = f"PROPKA pKa {pka:.1f} at pH {ph:g}"
                 forced = state in ("ASH", "GLH", "HIP", "LYN", "CYM")
+            ambiguous = pka is not None and abs(pka - ph) < margin
+            if ambiguous and r.name == "HIS" and his_ambiguous and not forced:
+                state, forced = his_ambiguous.upper(), True
+                reason = f"{reason}; ambiguous, so {state} as set in the settings"
             states[key] = ResState(key, r.name, label, state, pka, d, reason, forced)
-            if pka is not None and abs(pka - ph) < margin and r.name != "TYR":
+            if ambiguous and r.name != "TYR":
                 log.review(f"{label}: PROPKA pKa {pka:.1f} is within {margin:g} of pH {ph:g}, so its state "
-                           f"({state if state != 'HIS' else 'neutral HIS'}) is uncertain{_near(d)}", ("III.7",),
+                           f"({state if state != 'HIS' else 'neutral HIS'}) is uncertain{near_text(d)}", ("III.7",),
                            distance=d)
-    nondefault = [s for s in states.values() if s.state in ("ASH", "GLH", "HIP", "LYN", "CYM", "HID", "HIE")
-                  and s.forced]
-    for s in nondefault:
-        log.changed(f"{s.label} set to {STATE_WORDS.get(s.state, s.state)}: {s.reason}{_near(s.dist)}",
-                    ("III.7", "III.8") if "metal" in s.reason else ("III.7",), distance=s.dist)
+    for (c, n, i), state in forced_states.items():
+        log.review(f"Protonation override {c}:{n}{i.strip()} → {state} matched no titratable residue", ("III.7",))
     site = [s for s in states.values() if s.dist <= site_cutoff and s.resname != "TYR"]
     if site:
         labels = [f"{s.label} ({s.state if s.state != 'HIS' else 'neutral'})" for s in sorted(site, key=lambda x: x.dist)]
@@ -186,7 +225,3 @@ def decide(st: gemmi.Structure, pkas: dict, ph: float, metal_keys: set, lig_xyz,
                    f"({', '.join(labels)}) may be shifted by the ligand's charge", ("III.7",),
                    distance=min(s.dist for s in site))
     return states
-
-
-def _near(d):
-    return "" if d is None or d == float("inf") else f", {d:.1f} Å from the ligand"

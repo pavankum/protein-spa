@@ -27,6 +27,7 @@ from .finalize import (detect_flips, detect_states, normalise, order_and_segment
                        snapshot_flippable)
 from .structure import coords, is_protein_residue, res_label
 
+
 DEFAULT_PH = 7.4
 
 
@@ -69,7 +70,40 @@ class Options:
     protein_ff: str = "ff14sb_off_impropers_0.0.4.offxml"
     charge_method: str = "auto"
     seed: int = 0
+    # Settings that usually come from prep_input.json (see config.py)
+    ph_known: bool = True             # False: the pH is a placeholder, flagged as an assumption
+    expected_method: str | None = None
+    expected_resolution: float | None = None
+    copy_selection: dict | None = None
+    altloc_overrides: dict | None = None
+    site_residues: tuple | None = None
+    extra_additives: tuple = ()
+    extra_cofactors: tuple = ()
+    keep_additives: bool = False
+    discard_cofactors: bool = False
+    discard_ions: bool = False
+    water_distance: float | None = None
+    water_min_occupancy: float | None = None
+    water_max_b: float | None = None
+    cap_termini: bool = True
+    cap_internal_only: bool = False
+    residue_overrides: tuple | None = None
+    titration_exclude: tuple | None = None
+    his_ambiguous: str | None = None
+    propka_enabled: bool = True
+    pka_file: str | None = None
+    flips: bool = True
+    ligand_net_charge: int | None = None
+    neutralize: bool = True
+    cation: str = "NA"
+    anion: str = "CL"
+    box_size_nm: tuple | None = None
+    config_path: str | None = None
     extra: dict = field(default_factory=dict)
+
+
+def ph_assumed(opts: "Options") -> bool:
+    return opts.ph is None or not opts.ph_known
 
 
 @dataclass
@@ -88,12 +122,12 @@ class Context:
     report: dict
 
 
-def _choose_backend(name: str, log):
+def _choose_backend(name: str, log, flips: bool = True):
     from .build_spruce import SpruceBackend, available
     if name in ("auto", "spruce"):
         ok, why = available()
         if ok:
-            return SpruceBackend()
+            return SpruceBackend(flips=flips)
         if name == "spruce":
             raise RuntimeError(f"Spruce backend requested but unavailable: {why}")
         log.tool(f"OpenEye Spruce unavailable ({why}); used the open-source backend instead")
@@ -121,10 +155,20 @@ def analyse(opts: Options) -> Context:
                               "downloaded": src.downloaded, "format": src.fmt,
                               "validation_report": bool(validation)},
                     "metadata": asdict(meta)}
+    _log_settings(opts, log)
+    _cross_check(opts, meta, log)
 
     sel = structure.select(st, opts.assembly, list(opts.chains) or None, log)
-    comps = components.inventory(sel, opts.ligand)
-    components.decide(comps, opts.waters, set(opts.keep), set(opts.remove), opts.near_cutoff)
+    anchor = _site_anchor(sel, opts, log)
+    comps = components.inventory(sel, opts.ligand, extra_additives=opts.extra_additives,
+                                 extra_cofactors=opts.extra_cofactors, anchor_xyz=anchor)
+    if opts.copy_selection and not opts.chains:
+        sel, comps, anchor = _select_copy(st, sel, comps, opts, log)
+    via = Path(opts.config_path).name if opts.config_path else ""
+    components.decide(comps, opts.waters, set(opts.keep), set(opts.remove), opts.near_cutoff,
+                      water_distance=opts.water_distance, water_min_occupancy=opts.water_min_occupancy,
+                      water_max_b=opts.water_max_b, keep_additives=opts.keep_additives,
+                      discard_cofactors=opts.discard_cofactors, discard_ions=opts.discard_ions, source=via)
     lig_atoms = []
     lig_keys = {c.key for c in comps if c.is_ligand}
     for ch in sel[0]:
@@ -132,6 +176,8 @@ def analyse(opts: Options) -> Context:
             if (ch.name, r.seqid.num, r.seqid.icode.strip(), r.name) in lig_keys:
                 lig_atoms += [a for a in r if not a.is_hydrogen()]
     lig_xyz = coords(lig_atoms)
+    if len(anchor):
+        lig_xyz = np.vstack([lig_xyz, anchor]) if len(lig_xyz) else anchor
 
     _part_one(opts, meta, sel, comps, checklist, log)
     report["assessment"] = {"global": assess.assess_global(meta, checklist, log)}
@@ -143,6 +189,93 @@ def analyse(opts: Options) -> Context:
         opts.target_smiles, lig_smiles)
     report["components"] = [asdict(c) | {"label": c.label} for c in comps]
     return Context(opts, log, checklist, src, meta, st, sel, comps, lig_xyz, validation, report)
+
+
+def _log_settings(opts, log) -> None:
+    """Record where the settings came from; flag the ones that could not be honoured."""
+    cfg = opts.extra.get("config")
+    if not cfg:
+        return
+    counts: dict = {}
+    for s in cfg["settings"]:
+        counts[s["status"]] = counts.get(s["status"], 0) + 1
+    order = ("applied", "overridden", "cross-check", "default", "not used", "not supported")
+    summary = ", ".join(f"{counts[k]} {k}" for k in order if counts.get(k))
+    log.kept(f"Settings read from {Path(cfg['path']).name}: {summary} (each field is listed in the JSON report)",
+             ("I.3", "VII.8"))
+    for w in cfg["warnings"]:
+        log.review(w, ("VII.8",))
+    for s in cfg["settings"]:
+        if s["review"]:
+            log.review(f"Setting {s['path']} = {s['value']!r} was not applied: {s['note'] or s['status']}", ("VII.8",))
+
+
+_METHODS = {"xray": "X-RAY", "x-ray": "X-RAY", "neutron": "NEUTRON", "cryoem": "ELECTRON MICROSCOPY",
+            "cryo-em": "ELECTRON MICROSCOPY", "em": "ELECTRON MICROSCOPY", "nmr": "NMR"}
+
+
+def _cross_check(opts, meta, log) -> None:
+    exp = (opts.expected_method or "").lower()
+    if exp:
+        if exp in ("predicted", "alphafold", "model", "af2", "af3"):
+            ok = meta.predicted
+        else:
+            ok = _METHODS.get(exp, exp.upper()) in meta.method
+        if not ok:
+            log.review(f"Settings say the structure is {opts.expected_method!r}, but the file says "
+                       f"{meta.method or 'nothing'}{' (predicted model)' if meta.predicted else ''}", ("II.1",))
+    if opts.expected_resolution and meta.resolution and abs(opts.expected_resolution - meta.resolution) > 0.05:
+        log.review(f"Settings give a resolution of {opts.expected_resolution:g} Å; the file says "
+                   f"{meta.resolution:.2f} Å", ("II.2",))
+
+
+def _site_anchor(sel, opts, log) -> np.ndarray:
+    """Atoms of binding-site residues named in the settings (used with or instead of a ligand)."""
+    if not opts.site_residues:
+        return np.zeros((0, 3))
+    atoms, found = [], []
+    for chain, num, resname in opts.site_residues:
+        res = next((r for ch in sel[0] if ch.name == chain for r in ch if r.seqid.num == num
+                    and is_protein_residue(r)), None)
+        if res is None:
+            log.review(f"Binding-site residue {resname or '?'} {num} ({chain}) from the settings is not in the "
+                       "selected structure; it was ignored", ("II.9",))
+            continue
+        if resname and res.name != resname:
+            log.review(f"Binding-site residue {num} ({chain}) is {res.name} in the structure, not {resname} as in "
+                       "the settings; the structure's residue was used", ("II.9",))
+        atoms += [a for a in res if not a.is_hydrogen()]
+        found.append(res_label(chain, res))
+    if found:
+        log.kept(f"Binding site defined from the settings: {', '.join(found)}", ("II.9",))
+    return coords(atoms)
+
+
+def _select_copy(st, sel, comps, opts, log):
+    """Keep one copy from the asymmetric unit, chosen as the settings ask."""
+    spec = opts.copy_selection
+    chains = [ch.name for ch in sel[0] if any(is_protein_residue(r) for r in ch)]
+    if len(chains) < 2:
+        return sel, comps, _site_anchor(sel, opts, log)
+    if spec.get("copy_id"):
+        best, why = str(spec["copy_id"]), "named in the settings"
+    elif spec.get("mode") == "first":
+        best, why = chains[0], "first copy"
+    else:
+        ranking = components.rank_copies(sel, comps, tuple(spec.get("criteria") or ()), opts.site_cutoff)
+        best = ranking[0]["chain"]
+        crit = ", ".join(c.replace("_", " ") for c in spec.get("criteria") or ()) or "default order"
+        detail = "; ".join(f"{r['chain']}: " + ", ".join(f"{k.replace('_', ' ')} {r[k]:.2f}" for k in
+                                                         spec.get("criteria") or () if k in r) for r in ranking)
+        why = f"ranked by {crit} ({detail})" if detail else f"ranked by {crit}"
+    if best not in chains:
+        raise ValueError(f"asymmetric_unit_copy.copy_id {best!r} is not a protein chain ({', '.join(chains)})")
+    new = structure.select(st, opts.assembly, [best], log)
+    log.changed(f"Chain {best} kept as the representative copy out of {', '.join(chains)}: {why}", ("I.2", "II.16"))
+    anchor = _site_anchor(new, opts, log)
+    comps = components.inventory(new, opts.ligand, extra_additives=opts.extra_additives,
+                                 extra_cofactors=opts.extra_cofactors, anchor_xyz=anchor)
+    return new, comps, anchor
 
 
 def _fill_from_validation(meta, validation, log) -> None:
@@ -169,16 +302,16 @@ def _part_one(opts, meta, sel, comps, checklist, log) -> None:
     checklist.set("I.2", "REVIEW", "Assembly and chains as listed in the change log; confirm they form the "
                   "functional unit used in the experiment.")
     ph = opts.ph if opts.ph is not None else DEFAULT_PH
-    cond = [f"pH {ph:g}" + ("" if opts.ph is not None else " (assumed)")]
+    cond = [f"pH {ph:g}" + ("" if not ph_assumed(opts) else " (assumed)")]
     if opts.salt_mM is not None:
         cond.append(f"salt {opts.salt_mM:g} mM")
     if opts.temperature is not None:
         cond.append(f"{opts.temperature:g} K")
-    if opts.ph is None:
-        checklist.set("I.3", "UNKNOWN", f"Assay pH not given; {DEFAULT_PH} assumed for protonation. "
-                      "Pass --ph, --salt and --temperature.")
-        log.review(f"Assay pH not given: protonation states assume pH {DEFAULT_PH}; rerun with --ph if the "
-                   "assay differs", ("I.3",))
+    if ph_assumed(opts):
+        checklist.set("I.3", "UNKNOWN", f"Assay pH not known; {ph:g} assumed for protonation. "
+                      "Give the assay pH, salt and temperature.")
+        log.review(f"Assay pH not known: protonation states assume pH {ph:g}; rerun with the assay pH if it "
+                   "differs", ("I.3",))
     else:
         checklist.set("I.3", "PASS" if opts.salt_mM is not None else "REVIEW",
                       "Recorded: " + ", ".join(cond) + ("" if opts.salt_mM is not None else
@@ -213,18 +346,19 @@ def run(opts: Options) -> dict:
     n_heavy_in = structure.heavy_atom_count(work)
     n_res_in = structure.protein_residue_count(work)
     clean.strip_hydrogens(work, log)
-    altlocs = clean.resolve_altlocs(work, lig_xyz, opts.site_cutoff, log)
+    altlocs = clean.resolve_altlocs(work, lig_xyz, opts.site_cutoff, log, overrides=opts.altloc_overrides)
     clean.convert_modified(work, log)
     clean.apply_decisions(work, comps, opts.site_cutoff, log)
     trimmed = {}
     if ctx.meta.predicted:
         trimmed = structure.trim_low_confidence(work, opts.plddt_cutoff, log)
-    modified = clean.flag_nonstandard_polymer(work, lig_xyz, log)
+    clean.flag_nonstandard_polymer(work, lig_xyz, log)
     truncated = clean.triage_clashes(work, lig_xyz, log)
     work.setup_entities()
 
-    backend = _choose_backend(opts.backend, log)
+    backend = _choose_backend(opts.backend, log, flips=opts.flips)
     ends = clean.analyse_ends(work, trimmed, lig_xyz, opts.max_loop, opts.build_loops, log)
+    _cap_policy(ends, opts, log)
     failed = build_loops(work, ends.gaps, log) if opts.build_loops else []
     for g in failed:
         ends.cap_c.add(g.before.key)
@@ -240,6 +374,11 @@ def run(opts: Options) -> dict:
         protomer = "openeye" if getattr(backend, "name", "") == "OpenEye Spruce" else "none"
     ligchem = ligand.assign_all(work, comps, outdir / "input", opts.offline, opts.ligand_smiles, protomer,
                                 log, checklist)
+    if opts.ligand_net_charge is not None:
+        for lc in ligchem.values():
+            if lc.is_ligand and lc.ok and lc.charge != opts.ligand_net_charge:
+                log.review(f"{lc.label} has charge {lc.charge:+d} after protonation, but the settings give "
+                           f"{opts.ligand_net_charge:+d}; check the ligand state", ("IV.3",), distance=0.0)
 
     before_atoms = {(ch.name, r.seqid.num, r.seqid.icode): {a.name for a in r} for ch in work[0] for r in ch
                     if is_protein_residue(r)}
@@ -257,13 +396,22 @@ def run(opts: Options) -> dict:
     work.setup_entities()
     prop_pdb = outdir / "input" / f"{name}_propka_input.pdb"
     protonation.write_protein_heavy(work, prop_pdb)
-    try:
-        pkas, propka_version = protonation.run_propka(prop_pdb)
-    except Exception as exc:  # PROPKA raises bare exceptions on odd inputs
-        pkas, propka_version = {}, "failed"
-        log.tool(f"PROPKA failed ({str(exc).splitlines()[0][:120]}); standard states used")
+    pkas, propka_version = {}, "not run"
+    if opts.propka_enabled:
+        try:
+            pkas, propka_version = protonation.run_propka(prop_pdb, Path(opts.pka_file) if opts.pka_file else None)
+            if opts.pka_file:
+                log.added(f"PROPKA pKa report written to {opts.pka_file}", ("III.7", "VII.8"))
+        except Exception as exc:  # PROPKA raises bare exceptions on odd inputs
+            pkas, propka_version = {}, "failed"
+            log.tool(f"PROPKA failed ({str(exc).splitlines()[0][:120]}); standard states used")
+    else:
+        log.review("PROPKA switched off in the settings: standard protonation states used for every residue",
+                   ("III.7",))
     metal_keys = {c.key for c in comps if c.kind in ("metal", "ion") and c.decision == "keep"}
-    states = protonation.decide(work, pkas, ph, metal_keys, lig_xyz, opts.pka_margin, opts.site_cutoff, log)
+    states = protonation.decide(work, pkas, ph, metal_keys, lig_xyz, opts.pka_margin, opts.site_cutoff, log,
+                                overrides=opts.residue_overrides or (), exclude=opts.titration_exclude or (),
+                                his_ambiguous=opts.his_ambiguous)
     flippable = snapshot_flippable(work)
     raw = backend.add_hydrogens(work, states, ligchem, ph)
     for key, got, kept in getattr(backend, "overrides", []):
@@ -303,6 +451,8 @@ def run(opts: Options) -> dict:
     outdir.mkdir(parents=True, exist_ok=True)
     paths = _write_outputs(outdir, name, final, text, ligchem, opts)
     param = _parametrize(final, ligchem, charge, opts, outdir, name, log, checklist)
+    if opts.extra.get("config"):
+        ctx.report["settings"] = opts.extra["config"]
     paths.update({k: Path(v) for k, v in (param or {}).get("paths", {}).items()})
     n_heavy_out = structure.heavy_atom_count(final)
     n_atoms_out = sum(1 for ch in final[0] for r in ch for _ in r)
@@ -355,7 +505,8 @@ def _parametrize(final, ligchem, charge, opts, outdir, name, log, checklist):
     popts = parametrize.ParamOptions(
         engines=tuple(opts.engines), solvate=opts.solvate, padding_nm=opts.padding_nm, box_shape=opts.box_shape,
         salt_mM=opts.salt_mM, salt_method=opts.salt_method, ion_min_distance=opts.ion_min_distance,
-        ligand_ff=opts.ligand_ff, protein_ff=opts.protein_ff, charge_method=opts.charge_method, seed=opts.seed)
+        ligand_ff=opts.ligand_ff, protein_ff=opts.protein_ff, charge_method=opts.charge_method, seed=opts.seed,
+        neutralize=opts.neutralize, cation=opts.cation, anion=opts.anion, box_size_nm=opts.box_size_nm)
     if charge["unknown"]:
         log.review("Not parametrized: components without defined chemistry remain ("
                    + ", ".join(charge["unknown"]) + "); remove them or supply their chemistry", ("V.3",))
@@ -371,6 +522,25 @@ def _parametrize(final, ligchem, charge, opts, outdir, name, log, checklist):
         log.review(f"Parametrization with OpenFF Interchange failed: {first}", ("V.6",))
         checklist.set("V.6", "ACTION", f"OpenFF Interchange failed: {first}")
     return None
+
+
+def _cap_policy(ends, opts, log) -> None:
+    """Apply cap_termini / cap_internal_truncations_only from the settings."""
+    terminal = [g for g in ends.gaps if g.before is None or g.after is None]
+    if not opts.cap_termini:
+        if ends.cap_n or ends.cap_c:
+            log.review(f"Capping switched off in the settings: {len(ends.cap_n) + len(ends.cap_c)} unresolved "
+                       "end(s) keep a terminal charge that the real protein does not have", ("III.3",))
+        ends.cap_n.clear()
+        ends.cap_c.clear()
+    elif opts.cap_internal_only and terminal:
+        for g in terminal:
+            if g.after is not None:
+                ends.cap_n.discard(g.after.key)
+            if g.before is not None:
+                ends.cap_c.discard(g.before.key)
+        log.review(f"Only internal chain breaks are capped (settings): {len(terminal)} truncated chain end(s) keep "
+                   "a terminal charge", ("III.3",))
 
 
 def _count_waters(st) -> int:
@@ -441,7 +611,6 @@ def _checklist_ends(ends, placed, checklist) -> None:
 
 def _log_states(states, detected, flips, st, lig_xyz, site_cutoff, tool, ph, propka_version, log,
                 checklist) -> None:
-    from .chem import TITRATABLE  # noqa: F401  (documented variants)
     labels = {(ch.name, r.seqid.num, r.seqid.icode): (res_label(ch.name, r).split(" ", 1)[1],
                                                        structure.min_distance(coords(r), lig_xyz))
               for ch in st[0] for r in ch}

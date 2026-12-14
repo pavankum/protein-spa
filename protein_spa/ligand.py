@@ -92,8 +92,8 @@ def atom_name(atom) -> str:
     return info.GetName().strip() if info else ""
 
 
-def _reasonable_protomer(mol):
-    """OpenEye reasonable protomer (pH ~7.4); None if OpenEye/QUACPAC unavailable."""
+def _reasonable_protomer(mol, method: str = "openeye"):
+    """OpenEye protomer at pH ~7.4: the reasonable protomer ('openeye') or the neutral-pH model ('fixpka')."""
     try:
         from openeye import oechem, oequacpac
     except ImportError:
@@ -108,10 +108,13 @@ def _reasonable_protomer(mol):
         return None, "OpenEye could not read the ligand"
     from .build_spruce import _Capture
     with _Capture() as cap:
-        ok = oequacpac.OEGetReasonableProtomer(oemol)
+        if method == "fixpka":
+            ok = oequacpac.OESetNeutralpHModel(oemol)
+        else:
+            ok = oequacpac.OEGetReasonableProtomer(oemol)
     _reasonable_protomer.messages = cap.lines
     if not ok:
-        return None, "OEGetReasonableProtomer failed"
+        return None, f"{'OESetNeutralpHModel' if method == 'fixpka' else 'OEGetReasonableProtomer'} failed"
     oechem.OESuppressHydrogens(oemol)
     oms = oechem.oemolostream()
     oms.SetFormat(oechem.OEFormat_MDL)
@@ -123,7 +126,7 @@ def _reasonable_protomer(mol):
     for a, b in zip(Chem.RemoveHs(mol).GetAtoms(), new.GetAtoms()):
         if a.GetAtomicNum() != b.GetAtomicNum():
             return None, "protomer reordered atoms"
-    return new, "OpenEye reasonable protomer"
+    return new, ("OpenEye neutral-pH model (fixpka)" if method == "fixpka" else "OpenEye reasonable protomer")
 
 
 def _compare_stereo(template, mol, match, names) -> tuple[bool, list[str]]:
@@ -196,9 +199,9 @@ def build(res: gemmi.Residue, chain: str, smiles: str | None, source: str, proto
     if not lc.stereo_ok:
         lc.problems.append("3D stereochemistry differs from the definition at " + ", ".join(mismatched))
     charge_before = Chem.GetFormalCharge(mol)
-    if protomer == "openeye":
+    if protomer in ("openeye", "fixpka"):
         _reasonable_protomer.messages = []
-        new, note = _reasonable_protomer(mol)
+        new, note = _reasonable_protomer(mol, protomer)
         lc.messages = list(getattr(_reasonable_protomer, "messages", []))
         if new is not None:
             conf = mol.GetConformer()
