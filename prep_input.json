@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.2",
+  "job_name": "example_prep",
+
+  "ph": {
+    "value": 7.4,
+    "known": false,
+    "source": "default",
+    "note": "Single source of truth. Protein protonation and ligand tautomer/protomer selection both read this value; neither block carries its own pH."
+  },
+
+  "structure": {
+    "pdb_id": "1ABC",
+    "pdb_file": null,
+    "source_type": "xray",
+    "resolution_angstrom": null,
+    "asymmetric_unit_copy": {
+      "selection_mode": "most_complete",
+      "copy_id": null,
+      "ranking_criteria": [
+        "binding_site_completeness",
+        "ligand_occupancy",
+        "mean_site_b_factor"
+      ]
+    },
+    "chains": {
+      "keep": ["A"],
+      "biological_assembly": null
+    },
+    "altlocs": {
+      "policy": "highest_occupancy",
+      "overrides": {}
+    }
+  },
+
+  "binding_site": {
+    "residues": [
+      { "chain": "A", "resnum": 145, "resname": "HIS" },
+      { "chain": "A", "resnum": 189, "resname": "SER" }
+    ],
+    "ligand_resname": null,
+    "radius_angstrom": 5.0
+  },
+
+  "heteroatoms": {
+    "retain_crystallographic_ions": true,
+    "ions_to_retain": ["ZN", "MG", "CA"],
+    "ions_to_discard": ["CL", "NA", "SO4"],
+    "discard_additives": true,
+    "additive_resnames": ["GOL", "DMS", "PEG", "EDO", "MES", "EPE", "ACT"],
+    "retain_cofactors": true,
+    "cofactor_resnames": []
+  },
+
+  "waters": {
+    "keep": true,
+    "mode": "within_distance_of_site",
+    "distance_from_site_angstrom": 5.0,
+    "min_occupancy": 1.0,
+    "max_b_factor": null
+  },
+
+  "modeling": {
+    "model_missing_loops": true,
+    "max_loop_length": 12,
+    "loop_builder": "spruce_loop_db",
+    "model_missing_sidechains": true,
+    "cap_termini": true,
+    "n_terminal_cap": "ACE",
+    "c_terminal_cap": "NME",
+    "cap_internal_truncations_only": false
+  },
+
+  "protonation": {
+    "ph_source": "global",
+    "predictor": "propka",
+    "assign_his_tautomers": true,
+    "assign_disulfides": true,
+    "residue_overrides": []
+  },
+
+  "propka": {
+    "enabled": true,
+    "version": "propka3",
+    "ph_source": "global",
+    "titrate_only": null,
+    "chains": null,
+    "keep_protons": false,
+    "protonate_all": false,
+    "reference": "neutral",
+    "window": [0.0, 14.0, 1.0],
+    "grid": [0.0, 14.0, 0.1],
+    "display_coupled_residues": true,
+    "reuse_ligand_mol2_file": false,
+    "parameters": null,
+    "assignment": {
+      "state_rule": "pka_vs_ph",
+      "margin_units": 0.5,
+      "ambiguous_policy": "flag_for_review",
+      "his_default_when_ambiguous": "HIE",
+      "exclude_metal_coordinating_cys": true,
+      "exclude_disulfide_cys": true,
+      "exclude_residues": []
+    },
+    "outputs": {
+      "write_pka_file": true,
+      "pka_file": "./prepared/protein.pka",
+      "record_per_residue_pka": true
+    }
+  },
+
+  "spruce": {
+    "enabled": true,
+    "loop_database": null,
+    "design_unit": {
+      "split_components": true,
+      "components": ["protein", "ligand", "solvent", "cofactors", "metals", "excipients"],
+      "build_with_ligand": true,
+      "site_residue": {
+        "chain": "A",
+        "residue": "HIS",
+        "residue_number": 195,
+      },
+      "min_ligand_atom_count": 8,
+      "max_system_atoms": 50000
+    },
+    "build": {
+      "build_sidechains": true,
+      "build_loops": true,
+      "allow_truncate": false,
+      "cap_chain_breaks": true,
+      "delete_clashing_solvent": true,
+      "allow_dangling_atoms": false
+    },
+    "sequence": {
+      "apply_seqres": true,
+      "mutate_to_wild_type": false,
+      "mutations_to_revert": []
+    },
+    "protonation": {
+      "place_hydrogens": true,
+      "use_pka": false,
+      "optimize_hydrogen_network": true,
+      "flip_asn_gln_his": true,
+      "note": "use_pka false so PROPKA owns charge-state assignment; Spruce only places and optimizes hydrogens for the states PROPKA chose."
+    },
+    "enumerate": {
+      "tautomers": false,
+      "formal_charges": false,
+      "cofactors": false,
+      "max_states": 1
+    },
+    "superpose": {
+      "enabled": false,
+      "reference_structure": null
+    }
+  },
+
+  "forcefields": {
+    "protein": "ff14sb",
+    "small_molecule": "openff-2.3.0",
+    "water_model": "tip3p",
+    "ion_parameter_set": "ions1lm_126_tip3p",
+    "lipid": null,
+    "glycan": null
+  },
+
+  "ligand_charges": {
+    "method": "am1bcc_elf10",
+    "toolkit": "openeye_quacpac",
+    "net_charge": null,
+    "net_charge_source": "infer_from_protonation",
+    "conformers": {
+      "generate": true,
+      "n_conformers": 500,
+      "generator": "omega"
+    },
+    "resp": {
+      "qm_program": "psi4",
+      "method": "hf",
+      "basis": "6-31G*",
+      "two_stage": true
+    },
+    "stereochemistry": {
+      "enforce_input_stereo": true,
+      "enumerate_unspecified": false
+    },
+    "tautomer_protomer": {
+      "enumerate": false,
+      "ph_source": "global",
+      "predictor": "quacpac_fixpka",
+      "select": "most_probable"
+    }
+  },
+
+  "solvation": {
+    "box_shape": "truncated_octahedron",
+    "padding_angstrom": 12.0,
+    "box_dimensions_angstrom": null,
+    "neutralize": true,
+    "salt_concentration_molar": 0.15,
+    "cation": "Na+",
+    "anion": "Cl-",
+    "salt_includes_neutralizing_ions": true
+  },
+
+  "output": {
+    "directory": "./prepared",
+    "write_formats": ["pdb", "prmtop", "inpcrd"],
+    "random_seed": 20261214
+  }
+}
