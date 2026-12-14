@@ -434,9 +434,9 @@ def run(opts: Options) -> dict:
 
     # ---- Part V checks ------------------------------------------------------
     aliases = structure.pdb_aliases(final)
-    for name, alias in aliases.items():
-        log.changed(f"Residue name {name} is written as {alias} in the PDB files, which allow only three "
-                    f"characters; the mmCIF and SDF files keep {name}", ("V.5",))
+    for resname, alias in aliases.items():
+        log.changed(f"Residue resname {resname} is written as {alias} in the PDB files, which allow only three "
+                    f"characters; the mmCIF and SDF files keep {resname}", ("V.5",))
     text = pdb_text(final, ligchem)
     expected = {c.resname for c in comps if c.decision == "keep" and c.kind not in ("water",)} - FF_IONS
     expected |= {aliases.get(n, n) for n in expected}
