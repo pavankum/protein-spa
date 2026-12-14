@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Run outputs (protein-spa prep writes <name>_prep/ by default)
+*_prep/
+
+# Never commit licence files (OpenEye is found through OE_LICENSE)
+*oe_license*
+*.lic

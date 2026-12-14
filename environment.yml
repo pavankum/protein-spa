@@ -1,0 +1,17 @@
+name: protein-spa
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - gemmi>=0.7
+  - openmm>=8.1
+  - pdbfixer>=1.9
+  - propka>=3.5
+  - rdkit
+  - pytest
+  - pip
+  - pip:
+      # OpenEye Spruce backend (optional). Needs a licence; point OE_LICENSE at it.
+      - --extra-index-url https://pypi.anaconda.org/OpenEye/simple
+      - openeye-toolkits

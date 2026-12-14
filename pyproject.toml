@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "protein-spa"
+version = "0.1.0"
+description = "Checklist-driven protein preparation for MD, with a human-readable change log"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+# gemmi, openmm, pdbfixer, propka and rdkit are installed from conda-forge (environment.yml);
+# OpenEye toolkits are optional and need a licence pointed to by OE_LICENSE.
+dependencies = ["numpy"]
+
+[project.scripts]
+protein-spa = "protein_spa.cli:main"
+
+[tool.setuptools]
+packages = ["protein_spa"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
