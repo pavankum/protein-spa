@@ -267,8 +267,7 @@ When this appears, check which residue, and whether a cap was requested but not 
    the `kpnb1-prep` challenge (1O6O, charge ≈ −19).
 6. **Ligand protonation visualisation** — the CDK2 challenge asks for a way to *see* protomers before
    accepting them; `protein_spa/viz` is the natural home.
-7. **Stale link**: `README.md` points at `spa_viz/README.md`; the file is now `protein_spa/viz/README.md`.
-8. `mmCIF` input for the viewer, and a per-finding "render preview" button in the triage list.
+7. `mmCIF` input for the viewer, and a per-finding "render preview" button in the triage list.
 
 ## 9. Working agreements with the repo owner
 
