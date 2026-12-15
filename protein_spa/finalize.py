@@ -12,11 +12,13 @@ import numpy as np
 from .chem import AMBER_VARIANTS, CAPS, WATER
 from .structure import is_protein_residue
 
-H_BOND_MAX = 1.25  # Å, heavy atom to attached hydrogen
+H_BOND_MAX = 1.25  # Å, N/O/C to attached hydrogen
+H_BOND_MAX_SULFUR = 1.6  # Å: an S-H bond is about 1.3 Å
 
 
 def _attached_h(res: gemmi.Residue, heavy: gemmi.Atom) -> list[gemmi.Atom]:
-    return [a for a in res if a.is_hydrogen() and a.pos.dist(heavy.pos) < H_BOND_MAX]
+    limit = H_BOND_MAX_SULFUR if heavy.element.name == "S" else H_BOND_MAX
+    return [a for a in res if a.is_hydrogen() and a.pos.dist(heavy.pos) < limit]
 
 
 def detect_states(st: gemmi.Structure) -> dict:

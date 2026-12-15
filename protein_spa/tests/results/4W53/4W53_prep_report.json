@@ -1,0 +1,4014 @@
+{
+  "input": {
+    "given": "4W53",
+    "path": "protein_spa/tests/results/4W53/input/4W53.cif",
+    "pdb_id": "4W53",
+    "sha256": "9c9600b7f7050aeab6fc09daf2ac4ac6d14ebb1ccb26c647ebb1633cb9c098e6",
+    "downloaded": true,
+    "format": "cif",
+    "validation_report": true
+  },
+  "metadata": {
+    "name": "4W53",
+    "method": "X-RAY DIFFRACTION",
+    "resolution": 1.56,
+    "r_work": 0.1736,
+    "r_free": 0.2049,
+    "dpi_blow": null,
+    "dpi_cruickshank": null,
+    "temperature": 100.0,
+    "crystal_details": "20% (w/v) PEGF-4000, 10% 2-propanol, 0.1 M HEPES, 50 mM 2-mercaptoethanol, 50 mM 2-hydroxyethyl disulfide",
+    "title": "T4 Lysozyme L99A with Toluene Bound",
+    "spacegroup": "P 32 2 1",
+    "predicted": false,
+    "n_models": 1,
+    "extra": {
+      "crystal_method": "VAPOR DIFFUSION, HANGING DROP"
+    }
+  },
+  "assessment": {
+    "global": {
+      "method": "X-RAY DIFFRACTION",
+      "resolution": 1.56,
+      "r_work": 0.1736,
+      "r_free": 0.2049,
+      "dpi_blow": null,
+      "dpi_cruickshank": null
+    },
+    "local": {
+      "ligand": [
+        "MBN 200 (A)"
+      ],
+      "site_residues": [
+        "Ile 78 (A)",
+        "Leu 84 (A)",
+        "Lys 85 (A)",
+        "Val 87 (A)",
+        "Tyr 88 (A)",
+        "Leu 91 (A)",
+        "Ala 98 (A)",
+        "Ala 99 (A)",
+        "Ile 100 (A)",
+        "Met 102 (A)",
+        "Val 103 (A)",
+        "Val 111 (A)",
+        "Leu 118 (A)",
+        "Leu 121 (A)",
+        "Leu 133 (A)",
+        "Phe 153 (A)"
+      ],
+      "rscc": [
+        [
+          "MBN 200 (A)",
+          0.965
+        ]
+      ],
+      "b_factors": {
+        "ligand": 17.631428446088517,
+        "protein": 16.396455419704857
+      },
+      "gaps_near_ligand": [],
+      "missing_atoms_near_ligand": [
+        "Lys 83 (A)",
+        "Gln 122 (A)"
+      ],
+      "crystal_contacts": [],
+      "waters_within_3.5A": 0
+    }
+  },
+  "components": [
+    {
+      "chain": "A",
+      "resname": "MBN",
+      "num": 200,
+      "icode": "",
+      "kind": "ligand",
+      "n_heavy": 7,
+      "decision": "keep",
+      "reason": "ligand of interest",
+      "dist": 0.0,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": true,
+      "occupancy": 0.800000011920929,
+      "b_iso": 17.631428446088517,
+      "label": "MBN 200 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "EPE",
+      "num": 201,
+      "icode": "",
+      "kind": "excipient",
+      "n_heavy": 15,
+      "decision": "remove",
+      "reason": "crystallisation additive, absent from the assay",
+      "dist": 12.295961125507839,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 28.555333201090495,
+      "label": "EPE 201 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 301,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 19.40514055604854,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 18.899999618530273,
+      "label": "HOH 301 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 302,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 15.199748090017806,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 32.349998474121094,
+      "label": "HOH 302 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 303,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 26.357490586169238,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 34.150001525878906,
+      "label": "HOH 303 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 304,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 34.928464123118836,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 30.1299991607666,
+      "label": "HOH 304 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 305,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.760245493428787,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 29.43000030517578,
+      "label": "HOH 305 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 306,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 21.273109998305372,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 27.43000030517578,
+      "label": "HOH 306 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 307,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 22.2362435001958,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 27.690000534057617,
+      "label": "HOH 307 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 308,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 24.63340078024145,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 19.209999084472656,
+      "label": "HOH 308 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 309,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 25.75565392297388,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 22.700000762939453,
+      "label": "HOH 309 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 310,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 29.78058778802057,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 32.83000183105469,
+      "label": "HOH 310 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 311,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 31.483528296555328,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 31.18000030517578,
+      "label": "HOH 311 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 312,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 21.64057614759829,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 30.829999923706055,
+      "label": "HOH 312 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 313,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 20.586912007389547,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 17.770000457763672,
+      "label": "HOH 313 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 314,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 23.1111880698505,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 22.75,
+      "label": "HOH 314 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 315,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 9.713129773662043,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 24.020000457763672,
+      "label": "HOH 315 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 316,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 21.92830675177634,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 36.58000183105469,
+      "label": "HOH 316 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 317,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 15.404792793153693,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 19.790000915527344,
+      "label": "HOH 317 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 318,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 13.956723612653509,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 16.190000534057617,
+      "label": "HOH 318 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 319,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 34.146996017219436,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 32.2400016784668,
+      "label": "HOH 319 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 320,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.68378065667371,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 19.8700008392334,
+      "label": "HOH 320 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 321,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 14.381409006074474,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 24.549999237060547,
+      "label": "HOH 321 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 322,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 11.099034102118978,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 19.260000228881836,
+      "label": "HOH 322 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 323,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 21.411086894410566,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 34.290000915527344,
+      "label": "HOH 323 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 324,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 20.178658280470483,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 20.229999542236328,
+      "label": "HOH 324 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 325,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 15.791117756511095,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 21.18000030517578,
+      "label": "HOH 325 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 326,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 32.55060603122467,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 33.9900016784668,
+      "label": "HOH 326 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 327,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 23.8231643783944,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 39.59000015258789,
+      "label": "HOH 327 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 328,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 19.695965322877676,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 17.399999618530273,
+      "label": "HOH 328 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 329,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 26.126044648970495,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 28.6299991607666,
+      "label": "HOH 329 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 330,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 27.81048536074119,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 31.280000686645508,
+      "label": "HOH 330 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 331,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 17.331951246181138,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 27.049999237060547,
+      "label": "HOH 331 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 332,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 21.507252683687888,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 18.6200008392334,
+      "label": "HOH 332 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 333,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 27.06902573052824,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 28.6200008392334,
+      "label": "HOH 333 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 334,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.551418186971166,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 28.280000686645508,
+      "label": "HOH 334 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 335,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 34.191852084963166,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 25.969999313354492,
+      "label": "HOH 335 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 336,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 22.060012941972627,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 28.780000686645508,
+      "label": "HOH 336 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 337,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 23.049138986087957,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 17.989999771118164,
+      "label": "HOH 337 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 338,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.36081526086032,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 33.81999969482422,
+      "label": "HOH 338 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 339,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 19.00310490419921,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 19.959999084472656,
+      "label": "HOH 339 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 340,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 31.543941747980703,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 41.880001068115234,
+      "label": "HOH 340 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 341,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.97223326495367,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 30.559999465942383,
+      "label": "HOH 341 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 342,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 22.960539910899307,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 14.4399995803833,
+      "label": "HOH 342 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 343,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 27.043357853639403,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 30.540000915527344,
+      "label": "HOH 343 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 344,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 21.262820462017732,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 29.770000457763672,
+      "label": "HOH 344 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 345,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 28.399830316394496,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 41.91999816894531,
+      "label": "HOH 345 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 346,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 24.90304099904267,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 19.6299991607666,
+      "label": "HOH 346 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 347,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 29.324583509403848,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 27.56999969482422,
+      "label": "HOH 347 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 348,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 28.881703221936203,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 12.800000190734863,
+      "label": "HOH 348 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 349,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 13.942383799049571,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 14.9399995803833,
+      "label": "HOH 349 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 350,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 22.300829580981958,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 33.779998779296875,
+      "label": "HOH 350 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 351,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 25.602133368139462,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 26.100000381469727,
+      "label": "HOH 351 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 352,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 33.862972137719986,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 28.010000228881836,
+      "label": "HOH 352 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 353,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 19.193008440575436,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 40.79999923706055,
+      "label": "HOH 353 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 354,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 20.487801370571706,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 22.559999465942383,
+      "label": "HOH 354 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 355,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 18.727859167561036,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 19.239999771118164,
+      "label": "HOH 355 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 356,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.80309655986062,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 15.619999885559082,
+      "label": "HOH 356 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 357,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 24.55847711076564,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 24.290000915527344,
+      "label": "HOH 357 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 358,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 23.49371298879766,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 31.899999618530273,
+      "label": "HOH 358 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 359,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 11.659721651909193,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 16.110000610351562,
+      "label": "HOH 359 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 360,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 18.451381465895714,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 19.850000381469727,
+      "label": "HOH 360 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 361,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 15.963680872530619,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 20.510000228881836,
+      "label": "HOH 361 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 362,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 28.204765732053158,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 33.86000061035156,
+      "label": "HOH 362 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 363,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 14.246215567651644,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 23.6200008392334,
+      "label": "HOH 363 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 364,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 32.41382539904847,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 37.66999816894531,
+      "label": "HOH 364 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 365,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.816346660318345,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 36.91999816894531,
+      "label": "HOH 365 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 366,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 13.28530488923758,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 38.59000015258789,
+      "label": "HOH 366 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 367,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 20.37452519692177,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 21.219999313354492,
+      "label": "HOH 367 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 368,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 20.686316201779377,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 24.0,
+      "label": "HOH 368 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 369,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 21.462325526372947,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 35.06999969482422,
+      "label": "HOH 369 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 370,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.739601369208287,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 23.75,
+      "label": "HOH 370 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 371,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 15.436073367278347,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 27.489999771118164,
+      "label": "HOH 371 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 372,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 22.051541850854782,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 20.43000030517578,
+      "label": "HOH 372 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 373,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 29.599308539220978,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 38.90999984741211,
+      "label": "HOH 373 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 374,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 29.413270083416432,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 27.940000534057617,
+      "label": "HOH 374 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 375,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 31.281682004009948,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 31.760000228881836,
+      "label": "HOH 375 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 376,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 24.698674782263115,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 18.790000915527344,
+      "label": "HOH 376 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 377,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 17.948986963057276,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 20.350000381469727,
+      "label": "HOH 377 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 378,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.158845410486478,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 30.68000030517578,
+      "label": "HOH 378 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 379,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 24.204497309384468,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 42.0099983215332,
+      "label": "HOH 379 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 380,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 20.64741603687977,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 11.220000267028809,
+      "label": "HOH 380 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 381,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 17.85819556954173,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 11.869999885559082,
+      "label": "HOH 381 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 382,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 34.42457485576256,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 35.36000061035156,
+      "label": "HOH 382 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 383,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 31.791884530489853,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 18.979999542236328,
+      "label": "HOH 383 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 384,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 30.698463495751707,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 29.6200008392334,
+      "label": "HOH 384 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 385,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 36.412489464468095,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 25.920000076293945,
+      "label": "HOH 385 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 386,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 34.55040759528026,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 21.469999313354492,
+      "label": "HOH 386 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 387,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 33.89097041986257,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 31.149999618530273,
+      "label": "HOH 387 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 388,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 31.720627626199324,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 29.600000381469727,
+      "label": "HOH 388 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 389,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 31.84376256035081,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 25.65999984741211,
+      "label": "HOH 389 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 390,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 31.12314783244137,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 24.899999618530273,
+      "label": "HOH 390 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 391,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 32.644136395377345,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 33.040000915527344,
+      "label": "HOH 391 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 392,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 12.041073415605437,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 17.530000686645508,
+      "label": "HOH 392 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 393,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 12.277573864571126,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 29.43000030517578,
+      "label": "HOH 393 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 394,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 12.343405283794256,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 33.38999938964844,
+      "label": "HOH 394 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 395,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 11.766633588244346,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 30.950000762939453,
+      "label": "HOH 395 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 396,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 7.761581411027013,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 26.979999542236328,
+      "label": "HOH 396 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 397,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 8.4504515855663,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 14.930000305175781,
+      "label": "HOH 397 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 398,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 14.159939865691518,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 14.520000457763672,
+      "label": "HOH 398 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 399,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 18.525092550376094,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 20.829999923706055,
+      "label": "HOH 399 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 400,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 8.609621129875572,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 12.039999961853027,
+      "label": "HOH 400 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 401,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 13.92043354209918,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 19.219999313354492,
+      "label": "HOH 401 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 402,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 9.797031591252523,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 18.1200008392334,
+      "label": "HOH 402 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 403,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 14.87206821528196,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 24.5,
+      "label": "HOH 403 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 404,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 13.320320716859635,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 18.709999084472656,
+      "label": "HOH 404 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 405,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 15.243502812673995,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 20.739999771118164,
+      "label": "HOH 405 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 406,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 13.969849426532843,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 20.149999618530273,
+      "label": "HOH 406 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 407,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 17.203138376470726,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 16.8700008392334,
+      "label": "HOH 407 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 408,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 13.938542606743358,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 19.559999465942383,
+      "label": "HOH 408 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 409,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 13.746888266076798,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 28.1200008392334,
+      "label": "HOH 409 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 410,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 18.60672408028882,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 16.030000686645508,
+      "label": "HOH 410 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 411,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 14.222541439559949,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.800000011920929,
+      "b_iso": 30.100000381469727,
+      "label": "HOH 411 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 412,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 14.106265345583147,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 21.020000457763672,
+      "label": "HOH 412 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 413,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 25.64131160841816,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 24.700000762939453,
+      "label": "HOH 413 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 414,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 28.443175490792164,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 31.639999389648438,
+      "label": "HOH 414 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 415,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 32.00757869630254,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 33.18000030517578,
+      "label": "HOH 415 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 416,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 29.342090058480835,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 37.38999938964844,
+      "label": "HOH 416 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 417,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.68648249332375,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 42.09000015258789,
+      "label": "HOH 417 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 418,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 33.33647992815078,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 37.34000015258789,
+      "label": "HOH 418 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 419,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 35.77257000831783,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.4000000059604645,
+      "b_iso": 28.829999923706055,
+      "label": "HOH 419 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 420,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 36.94068610624334,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 34.9900016784668,
+      "label": "HOH 420 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 421,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 33.295866590314176,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 31.719999313354492,
+      "label": "HOH 421 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 422,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 11.724028019413806,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 39.959999084472656,
+      "label": "HOH 422 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 423,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 10.279094415365588,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 38.540000915527344,
+      "label": "HOH 423 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 424,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 11.26397003724708,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 32.22999954223633,
+      "label": "HOH 424 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 425,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 12.068337540854582,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 40.099998474121094,
+      "label": "HOH 425 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 426,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 11.504214618999423,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 35.33000183105469,
+      "label": "HOH 426 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 427,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 11.088939805048993,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 30.15999984741211,
+      "label": "HOH 427 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 428,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 9.788177051933623,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 23.989999771118164,
+      "label": "HOH 428 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 429,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 9.383928548321329,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 24.950000762939453,
+      "label": "HOH 429 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 430,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 12.338190669624133,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 45.52000045776367,
+      "label": "HOH 430 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 431,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.539629741925904,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 33.91999816894531,
+      "label": "HOH 431 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 432,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 15.80933894886184,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 27.709999084472656,
+      "label": "HOH 432 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 433,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 14.592974405514456,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 22.479999542236328,
+      "label": "HOH 433 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 434,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 19.016650467419332,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 21.3700008392334,
+      "label": "HOH 434 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 435,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 17.538872854319912,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 36.06999969482422,
+      "label": "HOH 435 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 436,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 26.37302426723185,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 25.420000076293945,
+      "label": "HOH 436 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 437,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 25.5547228707337,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 38.599998474121094,
+      "label": "HOH 437 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 438,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 24.628732184178702,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 24.399999618530273,
+      "label": "HOH 438 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 439,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 17.67358653471332,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 33.540000915527344,
+      "label": "HOH 439 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 440,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 10.155315553935292,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 24.100000381469727,
+      "label": "HOH 440 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 441,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 24.703602085525905,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 0.5,
+      "b_iso": 33.40999984741211,
+      "label": "HOH 441 (A)"
+    },
+    {
+      "chain": "A",
+      "resname": "HOH",
+      "num": 442,
+      "icode": "",
+      "kind": "water",
+      "n_heavy": 1,
+      "decision": "keep",
+      "reason": "crystallographic water",
+      "dist": 16.206651258048343,
+      "covalent_to": [],
+      "coordination": [],
+      "is_ligand": false,
+      "occupancy": 1.0,
+      "b_iso": 36.83000183105469,
+      "label": "HOH 442 (A)"
+    }
+  ],
+  "tool": {
+    "name": "protein-spa",
+    "version": "0.1.0",
+    "python": "3.12.16",
+    "run_at": "2026-12-14T16:13:01",
+    "backend": "OpenEye Toolkits 2026.1.0, Spruce 1.9.0.0",
+    "propka": "3.5.1",
+    "openmm": "8.6.1",
+    "gemmi": "0.7.5",
+    "rdkit": "2026.09.3",
+    "pdbfixer": "1.12.0",
+    "openeye-toolkits": "2026.1.0"
+  },
+  "options": {
+    "source": "4W53",
+    "outdir": "protein_spa/tests/results/4W53",
+    "name": "4W53",
+    "backend": "auto",
+    "ph": null,
+    "salt_mM": null,
+    "temperature": null,
+    "ligand": null,
+    "ligand_smiles": null,
+    "target_smiles": null,
+    "keep": [],
+    "remove": [],
+    "chains": [],
+    "assembly": "auto",
+    "waters": "all",
+    "build_loops": true,
+    "max_loop": 15,
+    "plddt_cutoff": 70.0,
+    "predicted": "auto",
+    "site_cutoff": 6.0,
+    "near_cutoff": 8.0,
+    "pka_margin": 1.0,
+    "ligand_protonation": "auto",
+    "residue_names": "amber",
+    "offline": false,
+    "parametrize": true,
+    "engines": [
+      "openmm",
+      "gromacs"
+    ],
+    "solvate": "auto",
+    "padding_nm": 1.0,
+    "box_shape": "cube",
+    "salt_method": "neutralize",
+    "ion_min_distance": 5.0,
+    "ligand_ff": "openff-2.2.1.offxml",
+    "protein_ff": "ff14sb_off_impropers_0.0.4.offxml",
+    "charge_method": "auto",
+    "seed": 0,
+    "ph_known": true,
+    "expected_method": null,
+    "expected_resolution": null,
+    "copy_selection": null,
+    "altloc_overrides": null,
+    "site_residues": null,
+    "extra_additives": [],
+    "extra_cofactors": [],
+    "keep_additives": false,
+    "discard_cofactors": false,
+    "discard_ions": false,
+    "water_distance": null,
+    "water_min_occupancy": null,
+    "water_max_b": null,
+    "cap_termini": true,
+    "cap_internal_only": false,
+    "residue_overrides": null,
+    "titration_exclude": null,
+    "his_ambiguous": null,
+    "propka_enabled": true,
+    "pka_file": null,
+    "flips": true,
+    "ligand_net_charge": null,
+    "neutralize": true,
+    "cation": "NA",
+    "anion": "CL",
+    "box_size_nm": null,
+    "config_path": null,
+    "extra": {}
+  },
+  "altlocs": [
+    {
+      "residue": "Met 1 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5,
+        "B": 0.5
+      },
+      "distance": 16.733685218743656
+    },
+    {
+      "residue": "Arg 14 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5,
+        "B": 0.5
+      },
+      "distance": 21.924589049740472
+    },
+    {
+      "residue": "Thr 21 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5,
+        "B": 0.5
+      },
+      "distance": 17.83133974215061
+    },
+    {
+      "residue": "Asn 53 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5,
+        "B": 0.5
+      },
+      "distance": 34.66718390639771
+    },
+    {
+      "residue": "Met 106 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5,
+        "B": 0.5
+      },
+      "distance": 7.657547583920062
+    },
+    {
+      "residue": "Glu 108 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.800000011920929,
+        "B": 0.20000000298023224
+      },
+      "distance": 7.041737853683565
+    },
+    {
+      "residue": "Thr 109 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.800000011920929,
+        "B": 0.20000000298023224
+      },
+      "distance": 9.054479333457005
+    },
+    {
+      "residue": "Gly 110 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.800000011920929,
+        "B": 0.20000000298023224
+      },
+      "distance": 8.093258243748313
+    },
+    {
+      "residue": "Val 111 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.800000011920929,
+        "B": 0.20000000298023224
+      },
+      "distance": 3.2839040789889107
+    },
+    {
+      "residue": "Ala 112 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.800000011920929,
+        "B": 0.20000000298023224
+      },
+      "distance": 6.384440226049581
+    },
+    {
+      "residue": "Gly 113 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.800000011920929,
+        "B": 0.20000000298023224
+      },
+      "distance": 8.54929383048682
+    },
+    {
+      "residue": "Phe 114 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.800000011920929,
+        "B": 0.20000000298023224
+      },
+      "distance": 6.0262933051752485
+    },
+    {
+      "residue": "HOH 304 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 1.0
+      },
+      "distance": 34.928464123118836
+    },
+    {
+      "residue": "HOH 335 (A)",
+      "kept": "B",
+      "occupancy": {
+        "B": 0.5
+      },
+      "distance": 34.191852084963166
+    },
+    {
+      "residue": "HOH 336 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5
+      },
+      "distance": 22.060012941972627
+    },
+    {
+      "residue": "HOH 343 (A)",
+      "kept": "B",
+      "occupancy": {
+        "B": 0.5
+      },
+      "distance": 27.043357853639403
+    },
+    {
+      "residue": "HOH 352 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5
+      },
+      "distance": 33.862972137719986
+    },
+    {
+      "residue": "HOH 355 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5
+      },
+      "distance": 18.727859167561036
+    },
+    {
+      "residue": "HOH 357 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5
+      },
+      "distance": 24.55847711076564
+    },
+    {
+      "residue": "HOH 373 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 1.0
+      },
+      "distance": 29.599308539220978
+    },
+    {
+      "residue": "HOH 374 (A)",
+      "kept": "B",
+      "occupancy": {
+        "B": 1.0
+      },
+      "distance": 29.413270083416432
+    },
+    {
+      "residue": "HOH 411 (A)",
+      "kept": "B",
+      "occupancy": {
+        "B": 0.800000011920929
+      },
+      "distance": 14.222541439559949
+    },
+    {
+      "residue": "HOH 412 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5
+      },
+      "distance": 14.106265345583147
+    },
+    {
+      "residue": "HOH 428 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5
+      },
+      "distance": 9.788177051933623
+    },
+    {
+      "residue": "HOH 432 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 1.0
+      },
+      "distance": 15.80933894886184
+    },
+    {
+      "residue": "HOH 433 (A)",
+      "kept": "B",
+      "occupancy": {
+        "B": 0.5
+      },
+      "distance": 14.592974405514456
+    },
+    {
+      "residue": "HOH 436 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 1.0
+      },
+      "distance": 26.37302426723185
+    },
+    {
+      "residue": "HOH 437 (A)",
+      "kept": "B",
+      "occupancy": {
+        "B": 1.0
+      },
+      "distance": 25.5547228707337
+    },
+    {
+      "residue": "HOH 440 (A)",
+      "kept": "A",
+      "occupancy": {
+        "A": 0.5
+      },
+      "distance": 10.155315553935292
+    },
+    {
+      "residue": "HOH 441 (A)",
+      "kept": "B",
+      "occupancy": {
+        "B": 0.5
+      },
+      "distance": 24.703602085525905
+    }
+  ],
+  "protonation": {
+    "A:5": {
+      "resname": "GLU",
+      "target": "GLU",
+      "detected": "GLU",
+      "pka": 4.241226012915007,
+      "reason": "PROPKA pKa 4.2 at pH 7.4"
+    },
+    "A:10": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 3.687119719713996,
+      "reason": "PROPKA pKa 3.7 at pH 7.4"
+    },
+    "A:11": {
+      "resname": "GLU",
+      "target": "GLU",
+      "detected": "GLU",
+      "pka": 5.414528598031881,
+      "reason": "PROPKA pKa 5.4 at pH 7.4"
+    },
+    "A:16": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 10.384464240315184,
+      "reason": "PROPKA pKa 10.4 at pH 7.4"
+    },
+    "A:18": {
+      "resname": "TYR",
+      "target": "TYR",
+      "detected": null,
+      "pka": 11.874015359243645,
+      "reason": "PROPKA pKa 11.9 at pH 7.4"
+    },
+    "A:19": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 10.645221612797684,
+      "reason": "PROPKA pKa 10.6 at pH 7.4"
+    },
+    "A:20": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 3.980668558883777,
+      "reason": "PROPKA pKa 4.0 at pH 7.4"
+    },
+    "A:22": {
+      "resname": "GLU",
+      "target": "GLU",
+      "detected": "GLU",
+      "pka": 3.109270020266548,
+      "reason": "PROPKA pKa 3.1 at pH 7.4"
+    },
+    "A:24": {
+      "resname": "TYR",
+      "target": "TYR",
+      "detected": null,
+      "pka": 10.179057016147247,
+      "reason": "PROPKA pKa 10.2 at pH 7.4"
+    },
+    "A:25": {
+      "resname": "TYR",
+      "target": "TYR",
+      "detected": null,
+      "pka": 10.037855392059486,
+      "reason": "PROPKA pKa 10.0 at pH 7.4"
+    },
+    "A:31": {
+      "resname": "HIS",
+      "target": "HID",
+      "detected": "HID",
+      "pka": 7.3299863510538215,
+      "reason": "PROPKA pKa 7.3 at pH 7.4; HID kept from the better hydrogen bond"
+    },
+    "A:35": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 10.661509259930998,
+      "reason": "PROPKA pKa 10.7 at pH 7.4"
+    },
+    "A:43": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 10.219126635536552,
+      "reason": "PROPKA pKa 10.2 at pH 7.4"
+    },
+    "A:45": {
+      "resname": "GLU",
+      "target": "GLU",
+      "detected": "GLU",
+      "pka": 3.612398152066091,
+      "reason": "PROPKA pKa 3.6 at pH 7.4"
+    },
+    "A:47": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 3.290963873046036,
+      "reason": "PROPKA pKa 3.3 at pH 7.4"
+    },
+    "A:48": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 11.419193624452864,
+      "reason": "PROPKA pKa 11.4 at pH 7.4"
+    },
+    "A:54": {
+      "resname": "CYS",
+      "target": "CYS",
+      "detected": "CYS",
+      "pka": 10.36739543688818,
+      "reason": "PROPKA pKa 10.4 at pH 7.4"
+    },
+    "A:60": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 12.5151701202912,
+      "reason": "PROPKA pKa 12.5 at pH 7.4"
+    },
+    "A:61": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 2.9924446974408125,
+      "reason": "PROPKA pKa 3.0 at pH 7.4"
+    },
+    "A:62": {
+      "resname": "GLU",
+      "target": "GLU",
+      "detected": "GLU",
+      "pka": 2.0085144828801322,
+      "reason": "PROPKA pKa 2.0 at pH 7.4"
+    },
+    "A:64": {
+      "resname": "GLU",
+      "target": "GLU",
+      "detected": "GLU",
+      "pka": 3.7917654476725438,
+      "reason": "PROPKA pKa 3.8 at pH 7.4"
+    },
+    "A:65": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 10.414579956411185,
+      "reason": "PROPKA pKa 10.4 at pH 7.4"
+    },
+    "A:70": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 4.169847237430745,
+      "reason": "PROPKA pKa 4.2 at pH 7.4"
+    },
+    "A:72": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 3.4096237695720464,
+      "reason": "PROPKA pKa 3.4 at pH 7.4"
+    },
+    "A:83": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 10.196171818288427,
+      "reason": "PROPKA pKa 10.2 at pH 7.4"
+    },
+    "A:85": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 11.425133530250998,
+      "reason": "PROPKA pKa 11.4 at pH 7.4"
+    },
+    "A:88": {
+      "resname": "TYR",
+      "target": "TYR",
+      "detected": null,
+      "pka": 11.25021561468584,
+      "reason": "PROPKA pKa 11.3 at pH 7.4"
+    },
+    "A:89": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 2.829004534573275,
+      "reason": "PROPKA pKa 2.8 at pH 7.4"
+    },
+    "A:92": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 2.1893331363173116,
+      "reason": "PROPKA pKa 2.2 at pH 7.4"
+    },
+    "A:97": {
+      "resname": "CYS",
+      "target": "CYS",
+      "detected": "CYS",
+      "pka": 10.959063519971664,
+      "reason": "PROPKA pKa 11.0 at pH 7.4"
+    },
+    "A:108": {
+      "resname": "GLU",
+      "target": "GLU",
+      "detected": "GLU",
+      "pka": 3.988656326716909,
+      "reason": "PROPKA pKa 4.0 at pH 7.4"
+    },
+    "A:124": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 9.992601995656312,
+      "reason": "PROPKA pKa 10.0 at pH 7.4"
+    },
+    "A:127": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 3.8566528387634653,
+      "reason": "PROPKA pKa 3.9 at pH 7.4"
+    },
+    "A:128": {
+      "resname": "GLU",
+      "target": "GLU",
+      "detected": "GLU",
+      "pka": 4.507268406502427,
+      "reason": "PROPKA pKa 4.5 at pH 7.4"
+    },
+    "A:135": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 10.33594917545831,
+      "reason": "PROPKA pKa 10.3 at pH 7.4"
+    },
+    "A:139": {
+      "resname": "TYR",
+      "target": "TYR",
+      "detected": null,
+      "pka": 10.006868839123305,
+      "reason": "PROPKA pKa 10.0 at pH 7.4"
+    },
+    "A:147": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 10.565284639669812,
+      "reason": "PROPKA pKa 10.6 at pH 7.4"
+    },
+    "A:159": {
+      "resname": "ASP",
+      "target": "ASP",
+      "detected": "ASP",
+      "pka": 2.6716992934041777,
+      "reason": "PROPKA pKa 2.7 at pH 7.4"
+    },
+    "A:161": {
+      "resname": "TYR",
+      "target": "TYR",
+      "detected": null,
+      "pka": 13.938610780018875,
+      "reason": "PROPKA pKa 13.9 at pH 7.4"
+    },
+    "A:162": {
+      "resname": "LYS",
+      "target": "LYS",
+      "detected": "LYS",
+      "pka": 11.459491170330008,
+      "reason": "PROPKA pKa 11.5 at pH 7.4"
+    }
+  },
+  "flips": [
+    "A:53 ASN",
+    "A:69 GLN"
+  ],
+  "ff14sb": {
+    "unexpected": [],
+    "skipped": [
+      "MBN"
+    ],
+    "ok": true,
+    "charge": 9.0,
+    "n_atoms": 3047,
+    "error": ""
+  },
+  "net_charge": {
+    "total": 9.0,
+    "text": "+9 (protein, water and ions +9; MBN 200 (A) +0)",
+    "unknown": [],
+    "valid": true
+  },
+  "clashes": [],
+  "duplicates": [],
+  "parametrization": {
+    "solvated": true,
+    "charge_before": 9,
+    "waters_added": 11425,
+    "waters_total": 11561,
+    "na": 31,
+    "cl": 40,
+    "conc_M": 0.15,
+    "ion_min_distance": 5.0,
+    "box_nm": [
+      [
+        7.325,
+        0,
+        0
+      ],
+      [
+        0,
+        7.325,
+        0
+      ],
+      [
+        0,
+        0,
+        7.325
+      ]
+    ],
+    "n_atoms": 37408,
+    "system_charge": -0.0,
+    "energy_kj_mol": -306587.92,
+    "energy_readback_kj_mol": -306587.92,
+    "readback_ok": true,
+    "max_force": 229769.21384667276,
+    "max_force_atom": "HOH 1638 (3) O",
+    "paths": {
+      "interchange_json": "protein_spa/tests/results/4W53/4W53_interchange.json",
+      "openmm_xml": "protein_spa/tests/results/4W53/4W53_openmm_system.xml",
+      "openmm_pdb": "protein_spa/tests/results/4W53/4W53_openmm.pdb",
+      "gromacs_top": "protein_spa/tests/results/4W53/4W53.top",
+      "gromacs_gro": "protein_spa/tests/results/4W53/4W53.gro",
+      "gromacs_mdp": "protein_spa/tests/results/4W53/4W53.mdp",
+      "system_pdb": "protein_spa/tests/results/4W53/4W53_system.pdb"
+    },
+    "timings": {
+      "solvate": 4.2,
+      "charges": 0.1,
+      "topology": 33.1,
+      "interchange": 59.9,
+      "json": 10.5,
+      "energy": 49.7,
+      "export_openmm": 15.7,
+      "export_gromacs": 8.9
+    }
+  },
+  "ligands": {
+    "MBN 200 (A)": {
+      "ok": true,
+      "smiles_reference": "Cc1ccccc1",
+      "source": "RCSB Chemical Component Dictionary",
+      "charge": 0,
+      "protonation": "OpenEye reasonable protomer: no change",
+      "problems": []
+    }
+  },
+  "changelog": {
+    "header": {
+      "Atoms": "1,521 heavy atoms \u2192 3,062 atoms (1,450 heavy; hydrogens added)",
+      "Protein residues": "164 \u2192 165 (including caps and built loops)",
+      "Net charge": "not defined for the input (no hydrogens) \u2192 +9 (protein, water and ions +9; MBN 200 (A) +0); +0 after adding ions",
+      "Inputs and tools": "4W53 from RCSB (sha256 9c9600b7f705\u2026); assay pH 7.4 (assumed); OpenEye Toolkits 2026.1.0, Spruce 1.9.0.0; PROPKA 3.5.1; ff14SB/TIP3P template check (OpenMM)"
+    },
+    "entries": [
+      {
+        "section": "kept",
+        "text": "Deposited chains A, which match biological assembly 1",
+        "items": [
+          "I.2"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "review",
+        "text": "Assay pH not known: protonation states assume pH 7.4; rerun with the assay pH if it differs",
+        "items": [
+          "I.3"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "changed",
+        "text": "Val 111 (A): conformer A (occupancy 0.80) kept over B (0.20), 3.3 \u00c5 from the ligand",
+        "items": [
+          "III.4"
+        ],
+        "distance": 3.2839040789889107,
+        "detail": []
+      },
+      {
+        "section": "review",
+        "text": "Val 111 (A), 3.3 \u00c5 from the ligand: alternate conformer B is also supported; consider a repeat run from it",
+        "items": [
+          "III.4",
+          "II.10"
+        ],
+        "distance": 3.2839040789889107,
+        "detail": []
+      },
+      {
+        "section": "changed",
+        "text": "Alternate locations resolved in 29 residue(s) away from the site by keeping the highest-occupancy conformer",
+        "items": [
+          "III.4"
+        ],
+        "distance": null,
+        "detail": [
+          "Met 1 (A)",
+          "Arg 14 (A)",
+          "Thr 21 (A)",
+          "Asn 53 (A)",
+          "Met 106 (A)",
+          "Glu 108 (A)",
+          "Thr 109 (A)",
+          "Gly 110 (A)",
+          "Ala 112 (A)",
+          "Gly 113 (A)",
+          "Phe 114 (A)",
+          "HOH 304 (A)",
+          "HOH 335 (A)",
+          "HOH 336 (A)",
+          "HOH 343 (A)",
+          "HOH 352 (A)",
+          "HOH 355 (A)",
+          "HOH 357 (A)",
+          "HOH 373 (A)",
+          "HOH 374 (A)",
+          "HOH 411 (A)",
+          "HOH 412 (A)",
+          "HOH 428 (A)",
+          "HOH 432 (A)",
+          "HOH 433 (A)",
+          "HOH 436 (A)",
+          "HOH 437 (A)",
+          "HOH 440 (A)",
+          "HOH 441 (A)"
+        ]
+      },
+      {
+        "section": "kept",
+        "text": "Ligand of interest MBN 200 (A)",
+        "items": [
+          "I.4"
+        ],
+        "distance": 0.0,
+        "detail": [
+          "MBN 200 (A)"
+        ]
+      },
+      {
+        "section": "removed",
+        "text": "EPE 201 (A): crystallisation additive, absent from the assay",
+        "items": [
+          "I.4",
+          "II.12"
+        ],
+        "distance": 12.295961125507839,
+        "detail": [
+          "EPE 201 (A)"
+        ]
+      },
+      {
+        "section": "kept",
+        "text": "142 crystallographic water(s): crystallographic water",
+        "items": [
+          "I.4",
+          "VI.2"
+        ],
+        "distance": 7.761581411027013,
+        "detail": [
+          "HOH 396 (A)",
+          "HOH 397 (A)",
+          "HOH 400 (A)",
+          "HOH 429 (A)",
+          "HOH 315 (A)",
+          "HOH 428 (A)",
+          "HOH 402 (A)",
+          "HOH 440 (A)",
+          "HOH 423 (A)",
+          "HOH 427 (A)",
+          "HOH 322 (A)",
+          "HOH 424 (A)",
+          "HOH 426 (A)",
+          "HOH 359 (A)",
+          "HOH 422 (A)",
+          "HOH 395 (A)",
+          "HOH 392 (A)",
+          "HOH 425 (A)",
+          "HOH 393 (A)",
+          "HOH 430 (A)",
+          "HOH 394 (A)",
+          "HOH 366 (A)",
+          "HOH 404 (A)",
+          "HOH 409 (A)",
+          "HOH 401 (A)",
+          "HOH 408 (A)",
+          "HOH 349 (A)",
+          "HOH 318 (A)",
+          "HOH 406 (A)",
+          "HOH 412 (A)",
+          "HOH 398 (A)",
+          "HOH 411 (A)",
+          "HOH 363 (A)",
+          "HOH 321 (A)",
+          "HOH 433 (A)",
+          "HOH 403 (A)",
+          "HOH 302 (A)",
+          "HOH 405 (A)",
+          "HOH 317 (A)",
+          "HOH 371 (A)",
+          "HOH 325 (A)",
+          "HOH 432 (A)",
+          "HOH 361 (A)",
+          "HOH 378 (A)",
+          "HOH 442 (A)",
+          "HOH 338 (A)",
+          "HOH 431 (A)",
+          "HOH 334 (A)",
+          "HOH 320 (A)",
+          "HOH 417 (A)",
+          "HOH 370 (A)",
+          "HOH 305 (A)",
+          "HOH 356 (A)",
+          "HOH 365 (A)",
+          "HOH 341 (A)",
+          "HOH 407 (A)",
+          "HOH 331 (A)",
+          "HOH 435 (A)",
+          "HOH 439 (A)",
+          "HOH 381 (A)",
+          "HOH 377 (A)",
+          "HOH 360 (A)",
+          "HOH 399 (A)",
+          "HOH 410 (A)",
+          "HOH 355 (A)",
+          "HOH 339 (A)",
+          "HOH 434 (A)",
+          "HOH 353 (A)",
+          "HOH 301 (A)",
+          "HOH 328 (A)",
+          "HOH 324 (A)",
+          "HOH 367 (A)",
+          "HOH 354 (A)",
+          "HOH 313 (A)",
+          "HOH 380 (A)",
+          "HOH 368 (A)",
+          "HOH 344 (A)",
+          "HOH 306 (A)",
+          "HOH 323 (A)",
+          "HOH 369 (A)",
+          "HOH 332 (A)",
+          "HOH 312 (A)",
+          "HOH 316 (A)",
+          "HOH 372 (A)",
+          "HOH 336 (A)",
+          "HOH 307 (A)",
+          "HOH 350 (A)",
+          "HOH 342 (A)",
+          "HOH 337 (A)",
+          "HOH 314 (A)",
+          "HOH 358 (A)",
+          "HOH 327 (A)",
+          "HOH 379 (A)",
+          "HOH 357 (A)",
+          "HOH 438 (A)",
+          "HOH 308 (A)",
+          "HOH 376 (A)",
+          "HOH 441 (A)",
+          "HOH 346 (A)",
+          "HOH 437 (A)",
+          "HOH 351 (A)",
+          "HOH 413 (A)",
+          "HOH 309 (A)",
+          "HOH 329 (A)",
+          "HOH 303 (A)",
+          "HOH 436 (A)",
+          "HOH 343 (A)",
+          "HOH 333 (A)",
+          "HOH 330 (A)",
+          "HOH 362 (A)",
+          "HOH 345 (A)",
+          "HOH 414 (A)",
+          "HOH 348 (A)",
+          "HOH 347 (A)",
+          "HOH 416 (A)",
+          "HOH 374 (A)",
+          "HOH 373 (A)",
+          "HOH 310 (A)",
+          "HOH 384 (A)",
+          "HOH 390 (A)",
+          "HOH 375 (A)",
+          "HOH 311 (A)",
+          "HOH 340 (A)",
+          "HOH 388 (A)",
+          "HOH 383 (A)",
+          "HOH 389 (A)",
+          "HOH 415 (A)",
+          "HOH 364 (A)",
+          "HOH 326 (A)",
+          "HOH 391 (A)",
+          "HOH 421 (A)",
+          "HOH 418 (A)",
+          "HOH 352 (A)",
+          "HOH 387 (A)",
+          "HOH 319 (A)",
+          "HOH 335 (A)",
+          "HOH 382 (A)",
+          "HOH 386 (A)",
+          "HOH 304 (A)",
+          "HOH 419 (A)",
+          "HOH 385 (A)",
+          "HOH 420 (A)"
+        ]
+      },
+      {
+        "section": "removed",
+        "text": "Water 433 (A): overlaps HOH 412 (A) at 1.87 \u00c5",
+        "items": [
+          "VI.2"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "removed",
+        "text": "Water 441 (A): overlaps HOH 357 (A) at 1.43 \u00c5",
+        "items": [
+          "VI.2"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "kept",
+        "text": "Native terminal charges on resolved chain ends of chain(s) A",
+        "items": [
+          "III.3"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "added",
+        "text": "MBN 200 (A): bond orders assigned from the RCSB Chemical Component Dictionary; 8 hydrogens added; net charge +0",
+        "items": [
+          "IV.1",
+          "IV.2"
+        ],
+        "distance": 0.0,
+        "detail": []
+      },
+      {
+        "section": "review",
+        "text": "MBN 200 (A) protonation and tautomer state (OpenEye reasonable protomer: no change; charge +0) must be checked against the assay pH and by a second person",
+        "items": [
+          "IV.3",
+          "IV.8"
+        ],
+        "distance": 0.0,
+        "detail": []
+      },
+      {
+        "section": "added",
+        "text": "Missing side-chain atoms rebuilt by OpenEye Spruce in 8 residue(s) away from the site: Lys 16 (A), Lys 60 (A), Arg 80 (A), Lys 83 (A), Gln 122 (A), Lys 147 (A), Lys 162 (A), Asn 163 (A)",
+        "items": [
+          "III.1"
+        ],
+        "distance": null,
+        "detail": [
+          "Lys 16 (A)",
+          "Lys 60 (A)",
+          "Arg 80 (A)",
+          "Lys 83 (A)",
+          "Gln 122 (A)",
+          "Lys 147 (A)",
+          "Lys 162 (A)",
+          "Asn 163 (A)"
+        ]
+      },
+      {
+        "section": "removed",
+        "text": "4 crystallographic water(s) deleted by OpenEye Spruce because they clashed with rebuilt side chains",
+        "items": [
+          "VI.2"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "added",
+        "text": "NME cap on the unresolved C-terminal end at Leu 164 (A) (8 residue(s) not modelled), 21.6 \u00c5 from the ligand",
+        "items": [
+          "III.3"
+        ],
+        "distance": 21.63973407877278,
+        "detail": []
+      },
+      {
+        "section": "review",
+        "text": "His 31 (A): PROPKA pKa 7.3 is within 1 of pH 7.4, so its state (neutral HIS) is uncertain, 18.8 \u00c5 from the ligand",
+        "items": [
+          "III.7"
+        ],
+        "distance": 18.79370136508506,
+        "detail": []
+      },
+      {
+        "section": "review",
+        "text": "PROPKA ran without the ligand: ionisable residues within 6 \u00c5 (Lys 85 (A) (LYS)) may be shifted by the ligand's charge",
+        "items": [
+          "III.7"
+        ],
+        "distance": 5.493433261631568,
+        "detail": []
+      },
+      {
+        "section": "review",
+        "text": "His 31 (A): OpenEye Spruce's hydrogen-bond optimisation preferred HIP, but PROPKA pKa 7.3 at pH 7.4 gives a different charge state; HID used, 18.8 \u00c5 from the ligand",
+        "items": [
+          "III.7"
+        ],
+        "distance": 18.79370136508506,
+        "detail": []
+      },
+      {
+        "section": "tool",
+        "text": "OpenEye Spruce: Warning: For residue LYS 60   A 1   removing clashing solvent molecule HOH 345   A 2",
+        "items": [],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "tool",
+        "text": "OpenEye Spruce: Warning: For residue ARG 80   A 1   removing clashing solvent molecule HOH 425   A 2",
+        "items": [],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "tool",
+        "text": "OpenEye Spruce: Warning: For residue LYS 83   A 1   removing clashing solvent molecule HOH 440   A 2",
+        "items": [],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "tool",
+        "text": "OpenEye Spruce: Warning: For residue LYS 147   A 1   removing clashing solvent molecule HOH 301   A 2",
+        "items": [],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "changed",
+        "text": "His 31 (A) is HID (neutral histidine, H on N\u03b41): PROPKA pKa 7.3 at pH 7.4; HID kept from the better hydrogen bond, 17.9 \u00c5 from the ligand",
+        "items": [
+          "III.7"
+        ],
+        "distance": 17.861704957814077,
+        "detail": []
+      },
+      {
+        "section": "changed",
+        "text": "2 Asn/Gln/His side chain(s) away from the site flipped 180\u00b0 by OpenEye Spruce: Asn 53 (A), Gln 69 (A)",
+        "items": [
+          "III.5"
+        ],
+        "distance": null,
+        "detail": [
+          "Asn 53 (A)",
+          "Gln 69 (A)"
+        ]
+      },
+      {
+        "section": "added",
+        "text": "11,425 TIP3P waters added in a cube box with 1 nm padding (37,408 atoms in total)",
+        "items": [
+          "VI.1",
+          "VI.5"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "added",
+        "text": "31 Na+ and 40 Cl\u2212 replace waters at least 5 \u00c5 from the solute: neutralises +9 and gives 150 mM NaCl (assumed) (neutralise, then add salt)",
+        "items": [
+          "VI.3",
+          "VI.4"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "review",
+        "text": "Assay salt not given: 150 mM assumed; set it to match the assay",
+        "items": [
+          "VI.3",
+          "I.3"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "added",
+        "text": "Parameters assigned with OpenFF Interchange: protein ff14sb_off_impropers_0.0.4.offxml (OpenFF port of Amber ff14SB); ligands, water and ions openff-2.2.1.offxml with TIP3P; ligand charges am1bccelf10",
+        "items": [
+          "V.1",
+          "V.2",
+          "V.4"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "added",
+        "text": "Interchange saved as 4W53_interchange.json and read back with Interchange.model_validate_json: same atoms and the same OpenMM energy",
+        "items": [
+          "VII.7",
+          "VII.8"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "added",
+        "text": "Exported for OpenMM (4W53_openmm_system.xml, 4W53_openmm.pdb); GROMACS (4W53.top, 4W53.gro, 4W53.mdp)",
+        "items": [
+          "VII.7"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "kept",
+        "text": "Nonbonded settings from the force field: Ewald3D-ConductingBoundary electrostatics (PME), 0.9 nm cutoff with a 0.1 nm switch; bonds to hydrogen constrained",
+        "items": [
+          "VI.7",
+          "VII.3",
+          "VII.4"
+        ],
+        "distance": null,
+        "detail": []
+      },
+      {
+        "section": "review",
+        "text": "Potential energy before minimisation -306,588 kJ/mol; largest force 229,769 kJ/mol/nm on HOH 1638 (3) O: minimise with restraints and equilibrate before production",
+        "items": [
+          "VII.5",
+          "VIII.1"
+        ],
+        "distance": null,
+        "detail": []
+      }
+    ]
+  },
+  "checklist": {
+    "I.1": {
+      "status": "REVIEW",
+      "finding": "Modelled chains: A (164 residues modelled, 1\u2013164). Compare boundaries, mutations and tags with the assay construct."
+    },
+    "I.2": {
+      "status": "REVIEW",
+      "finding": "Assembly and chains as listed in the change log; confirm they form the functional unit used in the experiment."
+    },
+    "I.3": {
+      "status": "UNKNOWN",
+      "finding": "Assay pH not known; 7.4 assumed for protonation. Give the assay pH, salt and temperature."
+    },
+    "I.4": {
+      "status": "PASS",
+      "finding": "144 non-polymer groups classified with a stated reason (see change log)."
+    },
+    "I.5": {
+      "status": "N/A",
+      "finding": "No membrane indicators (lipids, 'membrane' in the title) found."
+    },
+    "II.1": {
+      "status": "PASS",
+      "finding": "X-Ray Diffraction structure."
+    },
+    "II.2": {
+      "status": "PASS",
+      "finding": "1.56 \u00c5 (< 3.5 \u00c5)."
+    },
+    "II.3": {
+      "status": "PASS",
+      "finding": "R-free 0.205, R 0.174, gap 0.031."
+    },
+    "II.4": {
+      "status": "UNKNOWN",
+      "finding": "No DPI or ESU recorded in the file."
+    },
+    "II.5": {
+      "status": "UNKNOWN",
+      "finding": "Iridium class not computed by this tool."
+    },
+    "II.6": {
+      "status": "PASS",
+      "finding": "RSCC MBN 200 (A) 0.96 (> 0.90)."
+    },
+    "II.7": {
+      "status": "REVIEW",
+      "finding": "site residues below 0.80: Val 111 (A)."
+    },
+    "II.8": {
+      "status": "PASS",
+      "finding": "Mean B: ligand 17.6, site 13.6, protein 16.4 \u00c5\u00b2 (general practice\u2020)."
+    },
+    "II.9": {
+      "status": "REVIEW",
+      "finding": "missing side-chain atoms in Lys 83 (A), Gln 122 (A)."
+    },
+    "II.10": {
+      "status": "REVIEW",
+      "finding": "site residues with alternates: Val 111 (A)."
+    },
+    "II.11": {
+      "status": "PASS",
+      "finding": "No crystal-packing atoms within 6 \u00c5 of the ligand."
+    },
+    "II.12": {
+      "status": "PASS",
+      "finding": "No additives within 6 \u00c5 of the ligand; 0 water(s) within 3.5 \u00c5 (density support not checked)."
+    },
+    "II.13": {
+      "status": "PASS",
+      "finding": "No covalent link between the ligand and the protein."
+    },
+    "II.14": {
+      "status": "UNKNOWN",
+      "finding": "No --target-smiles given, so similarity to the simulated ligand was not checked."
+    },
+    "II.15": {
+      "status": "PASS",
+      "finding": "Recorded: data collected at 100 K; crystallised from: 20% (w/v) PEGF-4000, 10% 2-propanol, 0.1 M HEPES, 50 mM 2-mercaptoethanol, 50 mM 2-hydroxyethyl disulfide. Alternatives not compared."
+    },
+    "II.16": {
+      "status": "REVIEW",
+      "finding": "This tool prepared the given entry only: record why it was chosen over alternatives."
+    },
+    "III.1": {
+      "status": "PASS",
+      "finding": "8 residue(s) completed by OpenEye Spruce; none near the ligand."
+    },
+    "III.2": {
+      "status": "PASS",
+      "finding": "0 loop(s) built (PDBFixer, no template); 1 gap(s) or unresolved end(s) capped."
+    },
+    "III.3": {
+      "status": "PASS",
+      "finding": "True termini identified from the deposited sequence and kept charged; 1 cap(s) placed on unresolved ends."
+    },
+    "III.4": {
+      "status": "REVIEW",
+      "finding": "Alternate locations resolved by highest occupancy (see change log)."
+    },
+    "III.5": {
+      "status": "REVIEW",
+      "finding": "Asn/Gln/His orientations optimised by OpenEye Spruce; 2 flipped (0 near the ligand). Judge site residues against the ligand contacts."
+    },
+    "III.6": {
+      "status": "PASS",
+      "finding": "0 disulfide bond(s) detected from SG\u2013SG distances and kept."
+    },
+    "III.7": {
+      "status": "REVIEW",
+      "finding": "States from PROPKA 3.5.1 at pH 7.4 (ligand not included); non-standard states: none. See the change log for uncertain residues."
+    },
+    "III.8": {
+      "status": "UNKNOWN",
+      "finding": "No metals kept; catalytic residues are not identified automatically."
+    },
+    "III.9": {
+      "status": "PASS",
+      "finding": "Hydrogens placed by OpenEye Spruce to match the assigned states."
+    },
+    "III.10": {
+      "status": "REVIEW",
+      "finding": "This is an automated tool: inspect the prepared site manually before use ([1] \u00a75.1.1, p. 16)."
+    },
+    "IV.1": {
+      "status": "PASS",
+      "finding": "Bond orders and connectivity of MBN 200 (A) matched to the RCSB Chemical Component Dictionary."
+    },
+    "IV.2": {
+      "status": "PASS",
+      "finding": "3D stereochemistry matches the reference definition (double-bond geometry and atropisomers not checked\u2020)."
+    },
+    "IV.3": {
+      "status": "REVIEW",
+      "finding": "Proposed state only (MBN 200 (A): OpenEye reasonable protomer: no change, charge +0). Bound and unbound states at the assay pH were not enumerated."
+    },
+    "IV.4": {
+      "status": "PASS",
+      "finding": "Experimental ligand pose kept unchanged."
+    },
+    "IV.5": {
+      "status": "REVIEW",
+      "finding": "Ligand rotamers and ring orientations were not re-examined."
+    },
+    "IV.6": {
+      "status": "PASS",
+      "finding": "0 close contact(s) within 6 \u00c5 of the ligand; hydrogen bonds and salt bridges still need visual inspection."
+    },
+    "IV.7": {
+      "status": "PASS",
+      "finding": "No kept water overlaps the ligand (all \u2265 2.2 \u00c5)."
+    },
+    "IV.8": {
+      "status": "REVIEW",
+      "finding": "Charge and tautomer states must be checked by a second experienced person."
+    },
+    "V.1": {
+      "status": "PASS",
+      "finding": "Every protein, cap, water and ion residue matched an ff14SB/TIP3P template in OpenMM; protein net charge +9."
+    },
+    "V.2": {
+      "status": "PASS",
+      "finding": "Ligand parameters are generated at system set-up; SDF files with bond orders and hydrogens are provided for MBN 200 (A). Ligands parameterised with openff-2.2.1.offxml; partial charges am1bccelf10."
+    },
+    "V.3": {
+      "status": "REVIEW",
+      "finding": "Need parameters outside ff14SB: MBN."
+    },
+    "V.4": {
+      "status": "PASS",
+      "finding": "Force-field combination is chosen at system set-up; the template check used ff14SB with TIP3P. OpenFF-recommended combination: ff14sb_off_impropers_0.0.4.offxml for the protein and openff-2.2.1.offxml (with TIP3P and its ions) for everything else."
+    },
+    "V.5": {
+      "status": "PASS",
+      "finding": "Components assembled; chain and residue identifiers kept; no duplicate atoms."
+    },
+    "V.6": {
+      "status": "PASS",
+      "finding": "ff14SB system built in OpenMM for protein, caps, water and ions; 3047 atoms checked. Interchange built; total charge -0.000 e; energy -306,588 kJ/mol (OpenMM); JSON round trip identical."
+    },
+    "VI.1": {
+      "status": "PASS",
+      "finding": "TIP3P, as parameterised in Sage and recommended with ff14SB."
+    },
+    "VI.2": {
+      "status": "PASS",
+      "finding": "All 142 crystallographic waters and 0 ion(s) kept for solvation."
+    },
+    "VI.3": {
+      "status": "REVIEW",
+      "finding": "Neutralised; Na+/Cl\u2212 at 150 mM (assumed); method: neutralize."
+    },
+    "VI.4": {
+      "status": "PASS",
+      "finding": "Ions placed at least 5 \u00c5 from the solute."
+    },
+    "VI.5": {
+      "status": "PASS",
+      "finding": "cube box with 1 nm padding."
+    },
+    "VI.6": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    },
+    "VI.7": {
+      "status": "PASS",
+      "finding": "Periodic box with PME electrostatics; 0.9 nm cutoff is below half the box."
+    },
+    "VII.1": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    },
+    "VII.2": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    },
+    "VII.3": {
+      "status": "PASS",
+      "finding": "Bonds to hydrogen constrained by the force field; test the timestep by energy conservation before production."
+    },
+    "VII.4": {
+      "status": "PASS",
+      "finding": "PME, 0.9 nm cutoff, 0.1 nm switch, as defined by Sage and the ff14SB port."
+    },
+    "VII.5": {
+      "status": "REVIEW",
+      "finding": "Not minimised: minimise with restraints before equilibration."
+    },
+    "VII.6": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    },
+    "VII.7": {
+      "status": "PASS",
+      "finding": "Exported for OpenMM, GROMACS; Interchange JSON written and read back."
+    },
+    "VII.8": {
+      "status": "PASS",
+      "finding": "JSON report records the input checksum, options, software versions and every decision."
+    },
+    "VIII.1": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    },
+    "VIII.2": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    },
+    "VIII.3": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    },
+    "VIII.4": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    },
+    "VIII.5": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    },
+    "VIII.6": {
+      "status": "N/A",
+      "finding": "Not done by this tool: belongs to system set-up or MD, after preparation."
+    }
+  },
+  "files": {
+    "complex_pdb": "protein_spa/tests/results/4W53/4W53_prepared.pdb",
+    "complex_cif": "protein_spa/tests/results/4W53/4W53_prepared.cif",
+    "protein_pdb": "protein_spa/tests/results/4W53/4W53_protein.pdb",
+    "sdf_MBN_A200": "protein_spa/tests/results/4W53/4W53_MBN_A200.sdf",
+    "interchange_json": "protein_spa/tests/results/4W53/4W53_interchange.json",
+    "openmm_xml": "protein_spa/tests/results/4W53/4W53_openmm_system.xml",
+    "openmm_pdb": "protein_spa/tests/results/4W53/4W53_openmm.pdb",
+    "gromacs_top": "protein_spa/tests/results/4W53/4W53.top",
+    "gromacs_gro": "protein_spa/tests/results/4W53/4W53.gro",
+    "gromacs_mdp": "protein_spa/tests/results/4W53/4W53.mdp",
+    "system_pdb": "protein_spa/tests/results/4W53/4W53_system.pdb"
+  }
+}

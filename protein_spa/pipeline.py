@@ -462,7 +462,7 @@ def run(opts: Options) -> dict:
         "Atoms": f"{n_heavy_in:,} heavy atoms → {n_atoms_out:,} atoms ({n_heavy_out:,} heavy; hydrogens added)",
         "Protein residues": f"{n_res_in} → {n_res_out} (including caps and built loops)",
         "Net charge": f"not defined for the input (no hydrogens) → {charge['text']}"
-                      + (f"; {param['system_charge']:+.0f} after adding ions" if param and param.get("solvated")
+                      + (f"; {int(round(param['system_charge'])):+d} after adding ions" if param and param.get("solvated")
                          else ""),
         "Inputs and tools": (f"{ctx.src.pdb_id + ' from RCSB' if ctx.src.downloaded else ctx.src.path.name}"
                              f" (sha256 {ctx.src.sha256[:12]}…); assay pH {ph:g}"

@@ -218,8 +218,13 @@ def triage_clashes(st: gemmi.Structure, lig_xyz: np.ndarray, log, severe: float 
         p1, p2 = is_protein_residue(ra), is_protein_residue(rb)
         w1, w2 = ra.name in WATER, rb.name in WATER
         if w1 or w2:
-            if not (w1 and w2) and d < protein_cutoff:
-                wch, wres, pch, pres = (name_a, ra, name_b, rb) if w1 else (name_b, rb, name_a, ra)
+            if d < protein_cutoff:
+                if w1 and w2:
+                    # Two crystal waters on top of each other: keep the better-defined one.
+                    first_loses = (xa.occ, -xa.b_iso) < (xb.occ, -xb.b_iso)
+                    wch, wres, pch, pres = (name_a, ra, name_b, rb) if first_loses else (name_b, rb, name_a, ra)
+                else:
+                    wch, wres, pch, pres = (name_a, ra, name_b, rb) if w1 else (name_b, rb, name_a, ra)
                 drop_water.add((wch, wres.seqid.num, wres.seqid.icode, res_label(pch, pres), d))
             continue
         limit = protein_cutoff if (p1 and p2) else severe
