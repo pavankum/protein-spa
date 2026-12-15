@@ -3,6 +3,8 @@ Where proteins get cleaned, hydrated, and relaxed.
 
 :)
 
+![A ribbon-diagram protein in a straw hat and sunglasses, reclining on a beach lounger at sunset with a glass of water; the Balboa Pier, a Newport Beach lifeguard tower and Catalina Island are behind it](docs/newport-beach.svg)
+
 `protein-spa` prepares a protein, or a protein–ligand complex, for molecular dynamics. Give it a PDB ID, a PDB file or an mmCIF file. Each step follows the [protein preparation checklist](protein_prep_checklist.pdf), which is based on Hahn et al. 2022, Mey et al. 2020 and Braun et al. 2019. Every change made to the structure is written to a short change log.
 
 ![protein-spa workflow: input, assessment, protein and ligand preparation, assembly and audit, solvation, OpenFF parametrization and export](docs/workflow.svg)
@@ -63,5 +65,5 @@ RMSD/Rg/RMSF checks and standalone HTML export.
 spa-viz gui protein_spa/tests/data/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb   # prints a 127.0.0.1 URL
 ```
 
-Both tools share the `protein-spa` environment above. See [spa_viz/README.md](spa_viz/README.md)
+Both tools share the `protein-spa` environment above. See [protein_spa/viz/README.md](protein_spa/viz/README.md)
 for the MCP setup, CLI, security model and limitations.
