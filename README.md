@@ -40,6 +40,18 @@ Without an OpenEye licence, the open-source backend (PDBFixer and OpenMM) is use
 | `<name>_openmm_system.xml`, `<name>.top`, `<name>.prmtop`, … | Engine files for each engine named in `--engines` |
 | `<name>_prep_report.json` | Every decision, the input checksum, the options and the software versions |
 
+## Where things are
+
+All code lives in `protein_spa/`:
+
+| Path | Contents |
+|---|---|
+| `protein_spa/*.py` | The preparation pipeline, its shared checks (`checks.py`), vocabularies (`chem.py`) and helpers (`util.py`) |
+| `protein_spa/viz/` | Structure review: triage, Mol* GUI, MCP server and MCP App (`spa-viz`) |
+| `protein_spa/data/` | `prep_input.json`, the settings file read by default |
+| `protein_spa/tests/` | Tests, test structures (`data/pdb_tests/`) and saved results (`results/`) |
+| `protein_spa/hackathon/` | The hackathon team template: demo app, merge queue and challenge tasks |
+
 ## Structure review tools (`spa_viz`)
 
 A browser GUI, an MCP server and an MCP App for looking at structures before and during preparation:
@@ -48,7 +60,7 @@ with pLDDT/B-factor colouring and trajectory playback, PyMOL previews, visual-re
 RMSD/Rg/RMSF checks and standalone HTML export.
 
 ```bash
-spa-viz gui AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb   # prints a 127.0.0.1 URL
+spa-viz gui protein_spa/tests/data/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb   # prints a 127.0.0.1 URL
 ```
 
 Both tools share the `protein-spa` environment above. See [spa_viz/README.md](spa_viz/README.md)

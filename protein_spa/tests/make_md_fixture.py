@@ -15,7 +15,7 @@ import openmm.unit as u
 from pdbfixer import PDBFixer
 
 ROOT = Path(__file__).resolve().parents[2]  # repository root
-SOURCE = ROOT / "AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb"
+SOURCE = ROOT / "protein_spa/tests/data/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb"
 
 
 def main(outdir: str) -> None:

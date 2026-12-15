@@ -303,16 +303,6 @@ class ChainEnds:
     gaps: list = field(default_factory=list)
 
 
-def _full_sequence(st: gemmi.Structure, chain: gemmi.Chain) -> list[str] | None:
-    try:
-        ent = st.get_entity_of(chain.get_polymer())
-    except (RuntimeError, AttributeError):
-        return None
-    if ent is None or not ent.full_sequence:
-        return None
-    return [m.split(",")[0] for m in ent.full_sequence]
-
-
 def analyse_ends(st: gemmi.Structure, trimmed: dict, lig_xyz, max_loop: int, can_build: bool, log) -> ChainEnds:
     """Decide, for every protein chain end and break, whether to cap or keep it."""
     ends = ChainEnds()
@@ -321,7 +311,7 @@ def analyse_ends(st: gemmi.Structure, trimmed: dict, lig_xyz, max_loop: int, can
         prot = [r for r in chain if is_protein_residue(r)]
         if not prot:
             continue
-        full = _full_sequence(st, chain)
+        full = checks.full_sequence(st, chain)
         cut = trimmed.get(chain.name, set())
 
         def end(r):

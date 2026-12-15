@@ -19,26 +19,28 @@ import numpy as np
 
 from . import __version__
 from . import assess, clean, components, ligand, parametrize, protonation, sources, structure, validate
-from .build_openmm import OpenMMBackend, build_loops, subset
+from .parametrize import ParamOptions
+from .build_openmm import OpenMMBackend, build_loops
 from .caps import detect_caps
 from .changelog import ChangeLog, Checklist, dump_json
 from .chem import AMBIGUOUS_EXCIPIENTS, AMBER_VARIANTS, CAPS, FF_IONS, ION_CHARGE, STATE_WORDS, WATER
 from .finalize import (detect_flips, detect_states, normalise, order_and_segment, pdb_text,
                        snapshot_flippable)
-from .structure import coords, is_protein_residue, res_label
+from .structure import coords, is_protein_residue, res_label, subset
 
 
 DEFAULT_PH = 7.4
 
 
-@dataclass
-class Options:
+@dataclass(kw_only=True)
+class Options(ParamOptions):
+    """Everything a run needs. The solvation, ion, force-field and export settings are inherited from
+    parametrize.ParamOptions, so each is declared once."""
     source: str
     outdir: Path | None = None
     name: str | None = None
     backend: str = "auto"            # auto | spruce | openmm
     ph: float | None = None           # assay pH; None -> 7.4, flagged as an assumption
-    salt_mM: float | None = None
     temperature: float | None = None
     ligand: str | None = None         # RES | CHAIN:RES:NUM | CHAIN:NUM | none
     ligand_smiles: str | None = None
@@ -58,18 +60,7 @@ class Options:
     ligand_protonation: str = "auto"  # auto | openeye | none
     residue_names: str = "amber"      # amber | pdb
     offline: bool = False
-    # Parametrization with OpenFF Interchange (Parts V-VII)
-    parametrize: bool = True
-    engines: tuple = ("openmm",)
-    solvate: str = "auto"             # auto | yes | no
-    padding_nm: float = 1.0
-    box_shape: str = "cube"
-    salt_method: str = "neutralize"   # neutralize | sltcap
-    ion_min_distance: float = 5.0
-    ligand_ff: str = "openff-2.2.1.offxml"
-    protein_ff: str = "ff14sb_off_impropers_0.0.4.offxml"
-    charge_method: str = "auto"
-    seed: int = 0
+    parametrize: bool = True          # run the OpenFF Interchange stage (settings: ParamOptions)
     # Settings that usually come from prep_input.json (see config.py)
     ph_known: bool = True             # False: the pH is a placeholder, flagged as an assumption
     expected_method: str | None = None
@@ -94,10 +85,6 @@ class Options:
     pka_file: str | None = None
     flips: bool = True
     ligand_net_charge: int | None = None
-    neutralize: bool = True
-    cation: str = "NA"
-    anion: str = "CL"
-    box_size_nm: tuple | None = None
     config_path: str | None = None
     extra: dict = field(default_factory=dict)
 
@@ -502,11 +489,7 @@ def _parametrize(final, ligchem, charge, opts, outdir, name, log, checklist):
     if not opts.parametrize:
         return None
     membrane = checklist.items.get("I.5", ("N/A", ""))[0] == "REVIEW"
-    popts = parametrize.ParamOptions(
-        engines=tuple(opts.engines), solvate=opts.solvate, padding_nm=opts.padding_nm, box_shape=opts.box_shape,
-        salt_mM=opts.salt_mM, salt_method=opts.salt_method, ion_min_distance=opts.ion_min_distance,
-        ligand_ff=opts.ligand_ff, protein_ff=opts.protein_ff, charge_method=opts.charge_method, seed=opts.seed,
-        neutralize=opts.neutralize, cation=opts.cation, anion=opts.anion, box_size_nm=opts.box_size_nm)
+    popts = opts  # Options is a ParamOptions
     if not charge.get("valid", True):
         log.review("Not parametrized: the ff14SB template check failed, so the net charge is unknown and the "
                    "ion counts would be wrong; fix the residues listed above first", ("V.1", "V.6"))

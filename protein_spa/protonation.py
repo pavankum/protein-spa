@@ -17,7 +17,7 @@ from pathlib import Path
 import gemmi
 
 from . import checks
-from .structure import coords, is_protein_residue, min_distance, res_label
+from .structure import coords, is_protein_residue, min_distance, res_label, subset
 from .util import near_text
 
 
@@ -72,23 +72,7 @@ def run_propka(pdb_path: Path, pka_file: Path | None = None) -> tuple[dict, str]
 
 def write_protein_heavy(st: gemmi.Structure, path: Path) -> None:
     """Protein residues only, heavy atoms, for PROPKA."""
-    tmp = gemmi.Structure()
-    tmp.cell = st.cell
-    model = gemmi.Model("1")
-    for chain in st[0]:
-        new = gemmi.Chain(chain.name)
-        for res in chain:
-            if is_protein_residue(res):
-                r = gemmi.Residue()
-                r.name, r.seqid, r.het_flag = res.name, res.seqid, "A"
-                for atom in res:
-                    if not atom.is_hydrogen():
-                        r.add_atom(atom)
-                new.add_residue(r)
-        if len(new):
-            model.add_chain(new)
-    tmp.add_model(model)
-    tmp.write_pdb(str(path))
+    subset(st, lambda chain, res: is_protein_residue(res), heavy_only=True).write_pdb(str(path))
 
 
 def disulfides(st: gemmi.Structure) -> tuple[list, list]:

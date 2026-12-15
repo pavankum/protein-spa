@@ -1,3 +1,5 @@
+> This folder is the hackathon team template, kept inside protein-spa under `protein_spa/hackathon/`. Its test structures live in `protein_spa/tests/data/pdb_tests/`.
+
 # AI hackathon team template
 
 A starter repo for teams of about three, each working in their own Claude Code session on their own branch. Teammates merge into `main` one at a time through a merge queue that Claude helps run.

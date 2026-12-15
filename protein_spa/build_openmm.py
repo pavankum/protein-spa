@@ -9,27 +9,10 @@ import numpy as np
 
 from .caps import add_caps as _add_caps
 from .chem import CAPS, WATER
-from .structure import make_atom
-from .structure import is_protein_residue
+from .structure import is_protein_residue, make_atom, subset
 
 # Variant names understood by openmm.app.Modeller.addHydrogens.
 _DEFAULT_VARIANT = {"ASP": "ASP", "GLU": "GLU", "LYS": "LYS", "CYS": "CYS"}
-
-
-def subset(st: gemmi.Structure, keep) -> gemmi.Structure:
-    """Copy of ``st`` holding only residues for which keep(chain_name, residue) is true."""
-    out = gemmi.Structure()
-    out.cell, out.spacegroup_hm = st.cell, st.spacegroup_hm
-    model = gemmi.Model("1")
-    for chain in st[0]:
-        new = gemmi.Chain(chain.name)
-        for res in chain:
-            if keep(chain.name, res):
-                new.add_residue(res)
-        if len(new):
-            model.add_chain(new)
-    out.add_model(model)
-    return out
 
 
 def _pdbfixer(text: str):

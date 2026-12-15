@@ -43,7 +43,7 @@ On titan the environment already exists: `/storage/storage1/sayoub/conda_envs/sp
 ## Browser GUI
 
 ```bash
-spa-viz gui AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb --port 8765
+spa-viz gui protein_spa/tests/data/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb --port 8765
 ```
 
 It prints a URL such as `http://127.0.0.1:8765/<token>/`. The server listens on 127.0.0.1 only. From a laptop:

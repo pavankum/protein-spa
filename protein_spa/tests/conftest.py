@@ -1,4 +1,4 @@
-"""Shared fixtures. Structures come from AI-hackathon-resources/pdb_tests; the
+"""Shared fixtures. Structures come from protein_spa/tests/data/pdb_tests; the
 small solvated trajectory is generated once per session with OpenMM."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]  # repository root
-PDB_TESTS = REPO / "AI-hackathon-resources" / "pdb_tests"
+PDB_TESTS = Path(__file__).resolve().parent / "data" / "pdb_tests"
 PIAS1 = PDB_TESTS / "PIAS1" / "AF-O75925-F1-model_v6.pdb"
 SIX_V01 = PDB_TESTS / "6v01" / "6V01.pdb"
 EIGHT_J01 = PDB_TESTS / "8j01" / "8J01.pdb"

@@ -354,6 +354,33 @@ def heavy_atom_count(st: gemmi.Structure) -> int:
     return sum(1 for ch in st[0] for r in ch for a in r if not a.is_hydrogen())
 
 
+def subset(st: gemmi.Structure, keep, heavy_only: bool = False) -> gemmi.Structure:
+    """Copy of ``st`` holding the residues for which ``keep(chain_name, residue)`` is true.
+
+    With ``heavy_only`` the copies carry no hydrogens (and are marked as polymer atoms).
+    """
+    out = gemmi.Structure()
+    out.cell, out.spacegroup_hm = st.cell, st.spacegroup_hm
+    model = gemmi.Model("1")
+    for chain in st[0]:
+        new = gemmi.Chain(chain.name)
+        for res in chain:
+            if not keep(chain.name, res):
+                continue
+            if heavy_only:
+                copy = gemmi.Residue()
+                copy.name, copy.seqid, copy.het_flag = res.name, res.seqid, "A"
+                for atom in res:
+                    if not atom.is_hydrogen():
+                        copy.add_atom(atom)
+                res = copy
+            new.add_residue(res)
+        if len(new):
+            model.add_chain(new)
+    out.add_model(model)
+    return out
+
+
 def make_atom(name: str, element: str, xyz, b_iso: float = 20.0) -> gemmi.Atom:
     """A new atom at ``xyz`` (Å), full occupancy, with the given B-factor."""
     a = gemmi.Atom()

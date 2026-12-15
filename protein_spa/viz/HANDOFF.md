@@ -73,7 +73,7 @@ Separate from this goal, the protein-prep task is still pending (see the last se
 
 ## Moving the work to your laptop
 
-The test structures in `AI-hackathon-resources/pdb_tests/` are tracked in git, so a clone includes them.
+The test structures in `protein_spa/tests/data/pdb_tests/` are tracked in git, so a clone includes them.
 
 **Option A, git (cleanest).** Commit the branch on titan and push it, then clone locally:
 
@@ -112,7 +112,7 @@ pytest -q                                                 # 22 tests; builds the
 ### Run the GUI (no tunnel needed locally)
 
 ```bash
-spa-viz gui AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb --port 8765
+spa-viz gui protein_spa/tests/data/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb --port 8765
 # open the printed http://127.0.0.1:8765/<token>/ URL
 ```
 
@@ -145,7 +145,7 @@ not start the server in the repo folder, so `--root` and `SPA_VIZ_OUTPUT` must b
 }
 ```
 
-Then ask it to "show AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb with show_structure".
+Then ask it to "show protein_spa/tests/data/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb with show_structure".
 
 ## How the code fits together
 
@@ -196,7 +196,7 @@ tests/           conftest.py (md_fixture; SPA_VIZ_FIXTURES reuses one), test_cor
 
 ## Protein-prep context (the original task this tooling supports)
 
-* Starter system chosen: **PIAS1, AlphaFold model AF-O75925-F1** (`AI-hackathon-resources/pdb_tests/PIAS1/`).
+* Starter system chosen: **PIAS1, AlphaFold model AF-O75925-F1** (`protein_spa/tests/data/pdb_tests/PIAS1/`).
   It was picked before the membrane systems: 6V01 (KCNQ1–KCNE3–CaM, cryo-EM 3.9 Å) and 8J01 (KCNQ2–CaM + CBD +
   PIP2, cryo-EM 3.1 Å).
 * PIAS1 facts:
