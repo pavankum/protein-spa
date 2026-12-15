@@ -30,6 +30,18 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def require(module: str, feature: str, extra: str):
+    """Import an optional dependency, or say which extra installs it."""
+    import importlib
+
+    try:
+        return importlib.import_module(module)
+    except ImportError:
+        raise ValueError(
+            f"{feature} needs the {module!r} package, which the viewer does not install by default. "
+            f"Add it with: pip install -e '.[{extra}]'") from None
+
+
 def sanitize_name(value: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(value).strip())
     return cleaned.strip("._") or "structure"

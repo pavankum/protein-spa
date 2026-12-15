@@ -1,4 +1,7 @@
-"""Command line: python -m spa_viz {gui,mcp,triage,preview,review,analyze,export} ..."""
+"""Command line: spa-viz {gui,mcp,triage,preview,review,analyze,export} ...
+
+Also reachable as ``python -m protein_spa.viz`` or ``./spa-viz`` from the repo root.
+"""
 
 from __future__ import annotations
 
@@ -23,7 +26,7 @@ def _roots(args) -> list[Path]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m spa_viz", description="protein-spa structure review tools")
+    parser = argparse.ArgumentParser(prog="spa-viz", description="protein-spa structure review tools")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def server_opts(p):
@@ -33,9 +36,10 @@ def main(argv=None) -> int:
     p = sub.add_parser("gui", help="Run the browser GUI on 127.0.0.1")
     p.add_argument("structure", nargs="?")
     p.add_argument("--traj")
-    p.add_argument("--port", type=int, default=int(os.environ.get("SPA_VIZ_PORT", 8765)),
-                   help="Port (default 8765; 0 picks a free one)")
+    p.add_argument("--port", type=int, default=None,
+                   help="Port (default $SPA_VIZ_PORT or 8765, then any free port; 0 picks a free one)")
     p.add_argument("--verbose", action="store_true")
+    p.add_argument("--no-browser", action="store_true", help="Do not open a browser window")
     server_opts(p)
 
     p = sub.add_parser("mcp", help="Run the MCP server on stdio")
@@ -103,12 +107,27 @@ def _serve(args) -> int:
             if not args.root:
                 roots.append(Path(args.structure).resolve().parent)
         backend = Backend(roots=roots, output_root=args.output, initial=initial)
+        port = args.port if args.port is not None else int(os.environ.get("SPA_VIZ_PORT", 8765))
         try:
-            server = GuiServer(backend, port=args.port, verbose=args.verbose)
+            server = GuiServer(backend, port=port, verbose=args.verbose)
         except OSError as exc:
-            print(f"Port {args.port} is not free ({exc}). Use --port 0 or another port.", file=sys.stderr)
-            return 1
+            if args.port is not None or port == 0:
+                print(f"Port {port} is not free ({exc}). Use --port 0 or another port.", file=sys.stderr)
+                return 1
+            print(f"Port {port} is in use ({exc}); taking a free one instead.", file=sys.stderr)
+            try:
+                server = GuiServer(backend, port=0, verbose=args.verbose)
+            except OSError as exc2:
+                print(f"No port available ({exc2}).", file=sys.stderr)
+                return 1
         print(f"protein-spa GUI: {server.url}", flush=True)
+        if not args.no_browser and not os.environ.get("SPA_VIZ_NO_BROWSER"):
+            import webbrowser
+
+            try:
+                webbrowser.open(server.url)
+            except Exception:  # noqa: BLE001 - a missing browser is not an error
+                pass
         print(tunnel_hint(server.server_address[1]), flush=True)
         print("Allowed folders: " + ", ".join(map(str, backend.roots)), flush=True)
         try:
@@ -119,7 +138,13 @@ def _serve(args) -> int:
 
     if args.command == "mcp":
         from protein_spa.viz.backend import Backend
-        from protein_spa.viz.mcp_server import run_stdio
+
+        try:
+            from protein_spa.viz.mcp_server import run_stdio
+        except ImportError as exc:
+            print(f"The MCP server needs the 'mcp' package ({exc}). Install it with: "
+                  f"pip install -e '.[mcp]'", file=sys.stderr)
+            return 1
 
         run_stdio(Backend(roots=_roots(args), output_root=args.output))
         return 0

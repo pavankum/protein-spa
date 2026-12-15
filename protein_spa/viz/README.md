@@ -4,8 +4,8 @@ One set of structure-review tools that you can reach three ways:
 
 | Front end | Start it with | Use it for |
 |---|---|---|
-| **Browser GUI** | `spa-viz gui structure.pdb [--traj run.dcd]` | Looking at a system yourself: triage list, Mol* viewer, playback, previews, reviews, analysis, export |
-| **MCP server** | `python -m spa_viz mcp` (registered in `.mcp.json`) | Letting Claude (or any MCP client) triage, render, review and analyse |
+| **Browser GUI** | `./spa-viz structure.pdb [--traj run.dcd]` | Looking at a system yourself: triage list, Mol* viewer, playback, previews, reviews, analysis, export |
+| **MCP server** | `python -m protein_spa.viz mcp` (registered in `.mcp.json`) | Letting Claude (or any MCP client) triage, render, review and analyse |
 | **MCP App** | the `show_structure` tool | The same viewer shown inline in hosts that render MCP Apps |
 
 All three run the same code: a single page (`assets/gui/`) over a shared operation layer (`backend.py`).
@@ -27,15 +27,36 @@ All three run the same code: a single page (`assets/gui/`) over a shared operati
   the image's SHA-256. A failed check or a `needs_attention` / `blocked` verdict means: ask the user before continuing.
 * **Trajectory checks** (`analyze_trajectory`): backbone RMSD to frame 0, radius of gyration and per-residue RMSF,
   written as CSV + PNG.
+* **Any input**: open a file by path on the command line, drop it on the page, pick it with *From this
+  computer* in the Open tab (it is copied into `<output>/uploads/`, so files outside `--root` work too,
+  including over an SSH tunnel), fetch a PDB ID from RCSB, or browse the allowed folders.
 * **Export** (`export_viewer_page`): one self-contained HTML file with the structure, sampled frames (kept under a
   byte budget) and the triage list.
 
 ## Install
 
+The viewer imports **numpy and the standard library only**, so the shortest path needs no conda:
+
+```bash
+./spa-viz            # creates ./.venv on first use, installs the viewer, opens the browser
+```
+
+Everything else is an extra:
+
+| Extra | Installs | Needed for |
+|---|---|---|
+| `pip install -e '.[traj]'` | mdtraj, matplotlib | DCD playback, RMSD / Rg / RMSF |
+| `pip install -e '.[mcp]'` | mcp 1.30.0, anyio | the MCP server and MCP App |
+| conda `pymol-open-source` | PyMOL | `render_structure_preview` PNGs |
+| `pip install -e '.[test]'` + `python -m playwright install chromium` | pytest, playwright | the test suite |
+
+`./spa-viz setup --full` does the first two in one go. The full conda environment still works and
+also brings PyMOL and the preparation pipeline:
+
 ```bash
 conda env create -p /path/to/envs/spa-viz -f environment.yml   # from the repo root
 conda activate /path/to/envs/spa-viz
-python -m playwright install chromium                           # only for the browser tests
+pip install -e .                                               # puts `spa-viz` on PATH
 ```
 
 On titan the environment already exists: `/storage/storage1/sayoub/conda_envs/spa-viz`.
@@ -43,8 +64,13 @@ On titan the environment already exists: `/storage/storage1/sayoub/conda_envs/sp
 ## Browser GUI
 
 ```bash
-spa-viz gui AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb --port 8765
+./spa-viz AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb --port 8765
 ```
+
+`./spa-viz` (repo root) picks the environment's Python by itself: `$SPA_VIZ_PYTHON`, else
+`./envs/spa-viz`, else `~/conda_envs/spa-viz`, else the active one. A file path as the first
+argument is shorthand for `gui <path>`. Inside an activated environment, `spa-viz gui ...` and
+`python -m protein_spa.viz gui ...` are equivalent.
 
 It prints a URL such as `http://127.0.0.1:8765/<token>/`. The server listens on 127.0.0.1 only. From a laptop:
 
@@ -59,11 +85,15 @@ ssh -N -L 8765:127.0.0.1:8765 you@titan.cl.csun.edu     # keep it open, then ope
 
 ## MCP server
 
-`.mcp.json` registers the server for Claude Code in this repo. Point it at the env's Python:
+`.mcp.json` registers the server for Claude Code in this repo: it runs `./spa-viz mcp`, which finds the
+environment the same way the GUI launcher does. Only set `SPA_VIZ_PYTHON` if the environment is somewhere
+the launcher does not look:
 
 ```bash
-export SPA_VIZ_PYTHON=/storage/storage1/sayoub/conda_envs/spa-viz/bin/python
+export SPA_VIZ_PYTHON=/storage/storage1/sayoub/conda_envs/spa-viz/bin/python   # titan
 ```
+
+Restart Claude Code after changing it; the server is started once per session.
 
 Tools: `triage_structure`, `render_structure_preview` (returns the PNGs as images), `register_visual_review`,
 `list_visual_reviews`, `analyze_trajectory`, `export_viewer_page`, `open_gui` (starts the GUI inside the server
@@ -77,11 +107,11 @@ opens a session and says to use `open_gui`.
 ## Command line
 
 ```bash
-spa-viz triage FILE.pdb [--max-findings N | --full]
-spa-viz preview FILE.pdb --style finding --finding empty_metal_site-1 --views front side
-spa-viz review IMAGE.png --verdict needs_attention --reviewer human --check flagged_site=fail --summary "..."
-spa-viz analyze TOP.pdb RUN.dcd [--timestep-ps 10]
-spa-viz export FILE.pdb [--traj RUN.dcd] [--max-frames 200] [--max-mb 8]
+./spa-viz triage FILE.pdb [--max-findings N | --full]
+./spa-viz preview FILE.pdb --style finding --finding empty_metal_site-1 --views front side
+./spa-viz review IMAGE.png --verdict needs_attention --reviewer human --check flagged_site=fail --summary "..."
+./spa-viz analyze TOP.pdb RUN.dcd [--timestep-ps 10]
+./spa-viz export FILE.pdb [--traj RUN.dcd] [--max-frames 200] [--max-mb 8]
 ```
 
 Every command prints JSON. Errors come back as `{"success": false, "error_code", "message", "hints"}`.
@@ -92,8 +122,9 @@ The GUI reads files and runs PyMOL for whoever can reach it:
 
 * It binds to 127.0.0.1 only, and every URL sits under a random capability token.
 * The Host header must be loopback (DNS-rebinding guard). API calls must be same-origin JSON POSTs.
-* Files are opened only under `--root` folders. Only generated PNG/JSON/CSV/HTML files under the output folder are
-  served, and exported HTML is served sandboxed.
+* Files are opened only under `--root` folders. Uploads from the browser are written to `<output>/uploads/`
+  (at most 200 MB, only `.pdb`/`.ent`/`.dcd`, names sanitised) and read from there. Only generated
+  PNG/JSON/CSV/HTML files under the output folder are served, and exported HTML is served sandboxed.
 * The CSP allows scripts only by nonce plus `cdn.jsdelivr.net`. It needs `'unsafe-eval'` because Mol* 5.13
   evaluates code while it starts up.
 

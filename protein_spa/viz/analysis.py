@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from protein_spa.viz._util import default_output_dir, error, now_iso, sanitize_name, write_json
+from protein_spa.viz._util import default_output_dir, error, now_iso, require, sanitize_name, write_json
 
 
 def analyze_trajectory(structure_file: str, trajectory_file: str, align_selection: str = "backbone",
@@ -29,7 +29,7 @@ def analyze_trajectory(structure_file: str, trajectory_file: str, align_selectio
     the first frame before RMSF. Writes a CSV per series, a PNG with three
     panels, and a JSON summary; returns the series for plotting.
     """
-    import mdtraj as md
+    md = require('mdtraj', 'Trajectory analysis', 'traj')
 
     top_path, traj_path = Path(structure_file).expanduser(), Path(trajectory_file).expanduser()
     for p, what in ((top_path, "structure"), (traj_path, "trajectory")):
@@ -116,7 +116,7 @@ def analyze_trajectory(structure_file: str, trajectory_file: str, align_selectio
 
 
 def _plot(path: Path, x, xlabel, rmsd, rg, rmsf, title):
-    import matplotlib
+    matplotlib = require('matplotlib', 'Analysis plots', 'traj')
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

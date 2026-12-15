@@ -18,7 +18,7 @@ import sys
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from protein_spa.viz.backend import Backend
 from protein_spa.viz.pages import render_page
@@ -119,6 +119,32 @@ class _Handler(BaseHTTPRequestHandler):
 
     do_HEAD = do_GET
 
+    def _upload(self):
+        """Raw file body from the browser's file picker, so any local file can be viewed."""
+        from protein_spa.viz.backend import MAX_UPLOAD
+
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0:
+            return self._json({"success": False, "message": "Empty upload"}, HTTPStatus.BAD_REQUEST)
+        if length > MAX_UPLOAD:
+            return self._json({"success": False, "message": "File too large"}, HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+        name = unquote(self.headers.get("X-Spa-Filename") or "")
+        data = bytearray()
+        while len(data) < length:
+            chunk = self.rfile.read(min(1 << 20, length - len(data)))
+            if not chunk:
+                break
+            data.extend(chunk)
+        if len(data) != length:
+            return self._json({"success": False, "message": "Upload ended early"}, HTTPStatus.BAD_REQUEST)
+        try:
+            return self._json(self.server.backend.save_upload(name, bytes(data)))
+        except ValueError as exc:
+            return self._json({"success": False, "message": str(exc)}, HTTPStatus.BAD_REQUEST)
+        except OSError as exc:
+            return self._json({"success": False, "message": f"Could not store the file: {exc}"},
+                              HTTPStatus.INTERNAL_SERVER_ERROR)
+
     def do_POST(self):
         routed = self._route()
         if routed is None:
@@ -127,6 +153,8 @@ class _Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if origin is not None and origin.lower() not in self.server.allowed_origins:
             return self._json({"success": False, "message": "Cross-origin request refused"}, HTTPStatus.FORBIDDEN)
+        if path == "upload":
+            return self._upload()
         if (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/json":
             return self._json({"success": False, "message": "Send application/json"}, HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
         length = int(self.headers.get("Content-Length") or 0)

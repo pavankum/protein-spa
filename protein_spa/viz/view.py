@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
-from protein_spa.viz._util import signature
+from protein_spa.viz._util import require, signature
 from protein_spa.viz.triage import AMINO, LIPIDS, NUCLEIC, WATER, read_pdb
 
 
@@ -83,7 +83,7 @@ class StructureView:
         if self.dcd:
             if not conformer.all() or parsed["models"] > 1:
                 raise ValueError("A DCD needs a single-model topology PDB without alternate locations")
-            from mdtraj.formats import DCDTrajectoryFile
+            DCDTrajectoryFile = require('mdtraj.formats', 'Reading a DCD trajectory', 'traj').DCDTrajectoryFile
 
             with DCDTrajectoryFile(str(self.dcd)) as handle:
                 self.n_frames_source = len(handle)
@@ -136,8 +136,7 @@ class StructureView:
 
     # ------------------------------------------------------------------ frames
     def _prepare_trajectory_tools(self):
-        import mdtraj as md
-
+        md = require('mdtraj', 'Reading a DCD trajectory', 'traj')
         top = md.load_topology(str(self.pdb))
         if top.n_atoms != self.n_source:
             self.warnings.append("mdtraj read a different atom count; wrap/superpose disabled.")
@@ -156,8 +155,7 @@ class StructureView:
             raise ValueError("Input files changed; open them again")
         if not self.dcd:
             return self._xyz0
-        from mdtraj.formats import DCDTrajectoryFile
-
+        DCDTrajectoryFile = require('mdtraj.formats', 'Reading a DCD trajectory', 'traj').DCDTrajectoryFile
         with DCDTrajectoryFile(str(self.dcd)) as handle:
             handle.seek(source_index)
             xyz, lengths, angles = handle.read(n_frames=1)
@@ -165,8 +163,7 @@ class StructureView:
         if not np.isfinite(xyz).all():
             raise ValueError(f"Frame {source_index} has non-finite coordinates")
         if self._traj_top is not None:
-            import mdtraj as md
-
+            md = require('mdtraj', 'Reading a DCD trajectory', 'traj')
             frame = md.Trajectory(xyz[None] / 10.0, self._traj_top,
                                   unitcell_lengths=None if lengths is None else lengths / 10.0,
                                   unitcell_angles=angles)

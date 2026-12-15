@@ -12,16 +12,18 @@ license = { file = "LICENSE" }
 # gemmi, openmm, pdbfixer, propka, rdkit, mdtraj, matplotlib and pymol-open-source are
 # installed from conda-forge (environment.yml); OpenEye toolkits are optional and need a
 # licence pointed to by OE_LICENSE.
+# The viewer itself (GUI, triage, export) needs numpy and the standard library only,
+# so a plain `pip install -e .` in a venv is enough to run the website. Trajectories,
+# analysis plots and the MCP server are extras.
 dependencies = [
     "numpy",
-    "mdtraj>=1.10",
-    "matplotlib>=3.7",
-    "anyio>=4",
-    "mcp==1.30.0",   # the low-level server API used here changed in mcp 2.x
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "playwright>=1.45"]
+traj = ["mdtraj>=1.10", "matplotlib>=3.7"]          # DCD playback, RMSD / Rg / RMSF
+mcp = ["mcp==1.30.0", "anyio>=4"]                   # mcp 2.x changed the low-level server API
+all = ["protein-spa[traj,mcp]"]
+test = ["protein-spa[traj,mcp]", "pytest>=8", "playwright>=1.45"]
 
 [project.scripts]
 protein-spa = "protein_spa.cli:main"

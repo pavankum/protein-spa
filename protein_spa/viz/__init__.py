@@ -2,8 +2,8 @@
 
 One set of structure-review tools, reachable three ways:
 
-* a browser GUI (``python -m spa_viz gui``) built around an interactive Mol* viewer,
-* an MCP server (``python -m spa_viz mcp``) for coding agents, which also serves
+* a browser GUI (``spa-viz gui``) built around an interactive Mol* viewer,
+* an MCP server (``python -m protein_spa.viz mcp``) for coding agents, which also serves
   the same GUI as an MCP App for hosts that render MCP App widgets,
 * plain Python functions and CLI subcommands.
 

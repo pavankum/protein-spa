@@ -36,6 +36,13 @@
                 return new Float32Array(await r.arrayBuffer());
             },
             fileUrl: async (sid, path) => `files?sid=${encodeURIComponent(sid)}&path=${encodeURIComponent(path)}`,
+            upload: async file => {
+                const r = await fetch('upload', { method: 'POST', body: file,
+                    headers: { 'Content-Type': 'application/octet-stream', 'X-Spa-Filename': encodeURIComponent(file.name) } });
+                const body = await r.json().catch(() => ({ success: false, message: `HTTP ${r.status}` }));
+                if (!r.ok || body.success === false) throw new Error(body.message || `HTTP ${r.status}`);
+                return body;
+            },
             ready: async () => (await call('config')),
         };
     }
@@ -199,6 +206,31 @@
             await openStructure();
         } catch (error) { status(`Fetch failed: ${error.message}`, true); }
     });
+
+    // ------------------------------------------------------------------ files from this computer
+    async function takeFiles(files) {
+        const list = Array.from(files || []).filter(f => /\.(pdb|ent|dcd)$/i.test(f.name)).slice(0, 2);
+        if (!transport.upload || !list.length) return;
+        pause();
+        try {
+            let structure = null, trajectory = null;
+            for (const file of list) {
+                status(`Uploading ${file.name}…`);
+                const r = await transport.upload(file);
+                if (r.kind === 'structure') structure = r.path; else trajectory = r.path;
+            }
+            if (structure) { $('structure-path').value = structure; if (!trajectory) $('trajectory-path').value = ''; }
+            if (trajectory) $('trajectory-path').value = trajectory;
+            if (!$('structure-path').value) throw new Error('Add a PDB file too: a DCD on its own has no atoms');
+            await openStructure();
+        } catch (error) { status(`Upload failed: ${error.message}`, true); }
+    }
+    if (transport.upload) {
+        $('upload-row').hidden = false;
+        $('upload-file').addEventListener('change', e => { takeFiles(e.target.files); e.target.value = ''; });
+        document.addEventListener('dragover', e => { e.preventDefault(); });
+        document.addEventListener('drop', e => { e.preventDefault(); takeFiles(e.dataTransfer?.files); });
+    }
 
     // ------------------------------------------------------------------ playback
     async function getFrame(index) {

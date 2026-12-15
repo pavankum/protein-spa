@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Start the protein-spa structure-review viewer on any machine.
+#
+#   ./spa-viz                        open the viewer, then pick a file in the browser
+#   ./spa-viz structure.pdb          open that structure (any path on this machine)
+#   ./spa-viz structure.pdb --traj run.dcd
+#   ./spa-viz triage structure.pdb   any subcommand: gui, mcp, triage, preview,
+#                                    review, analyze, export, setup
+#
+# Python is picked in this order: $SPA_VIZ_PYTHON, ./.venv, ./envs/spa-viz,
+# ~/conda_envs/spa-viz, the active environment. If none of them can run the viewer,
+# a local ./.venv is created on first use (needs only numpy; no conda required).
+# Set SPA_VIZ_VENV to put that environment somewhere else (e.g. off a network mount).
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+venv="${SPA_VIZ_VENV:-$repo/.venv}"
+
+# The viewer needs numpy; the package itself is reached through PYTHONPATH below, so
+# testing for it here would pass for any python started inside the repo folder.
+usable() { [[ -x "$1" ]] && "$1" -c "import numpy" >/dev/null 2>&1; }
+
+find_python() {
+  local candidate
+  for candidate in "${SPA_VIZ_PYTHON:-}" "$venv/bin/python" "$repo/envs/spa-viz/bin/python" \
+                   "$HOME/conda_envs/spa-viz/bin/python" "${CONDA_PREFIX:-}/bin/python" \
+                   "$(command -v python3 || true)"; do
+    [[ -n "$candidate" ]] && usable "$candidate" && { echo "$candidate"; return 0; }
+  done
+  return 1
+}
+
+bootstrap() {   # one-time: a plain venv with the viewer's only dependency, numpy
+  local base
+  base="${SPA_VIZ_BOOTSTRAP_PYTHON:-$(command -v python3 || true)}"
+  [[ -n "$base" ]] || { echo "spa-viz: no python3 on PATH; install Python 3.10+ first." >&2; return 1; }
+  echo "spa-viz: setting up $venv (one time, needs python3 + pip)…" >&2
+  "$base" -m venv "$venv" >&2 || { echo "spa-viz: could not create $venv" >&2; return 1; }
+  "$venv/bin/python" -m pip install --quiet --upgrade pip >&2 || true
+  "$venv/bin/python" -m pip install --quiet -e "$repo" >&2 || {
+    echo "spa-viz: pip install failed. Install by hand: $venv/bin/pip install -e $repo" >&2; return 1; }
+  echo "spa-viz: ready. Trajectories and analysis need: $venv/bin/pip install -e '$repo[traj]'" >&2
+}
+
+# Drop a trailing comment: interactive zsh does not strip `# ...` from a pasted line.
+args=()
+for arg in "$@"; do
+  [[ "$arg" == \#* ]] && break
+  args+=("$arg")
+done
+set -- ${args[@]+"${args[@]}"}
+
+# `setup` just builds (or rebuilds) the local environment.
+if [[ "${1:-}" == "setup" ]]; then
+  shift
+  bootstrap || exit 1
+  if [[ "${1:-}" == "--full" ]]; then
+    "$venv/bin/python" -m pip install --quiet -e "$repo[traj,mcp]" >&2 &&
+      echo "spa-viz: trajectory, analysis and MCP extras installed." >&2
+  fi
+  exit 0
+fi
+
+py="$(find_python || true)"
+if [[ -z "${py:-}" ]]; then
+  bootstrap || exit 1
+  py="$venv/bin/python"
+  usable "$py" || { echo "spa-viz: $py still cannot import numpy." >&2; exit 1; }
+fi
+
+# No subcommand given, or a path or GUI option given first: open the GUI.
+subcommands="gui mcp triage preview review analyze export setup"
+if [[ $# -eq 0 ]]; then
+  set -- gui
+elif [[ "$1" == "-h" || "$1" == "--help" ]]; then
+  :
+elif [[ " $subcommands " != *" $1 "* ]]; then
+  set -- gui "$@"
+fi
+
+export PYTHONPATH="$repo${PYTHONPATH:+:$PYTHONPATH}"
+exec "$py" -m protein_spa.viz "$@"

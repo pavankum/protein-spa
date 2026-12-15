@@ -13,3 +13,6 @@ protein_spa/tests/_fixtures/
 # Never commit licence files (OpenEye is found through OE_LICENSE)
 *oe_license*
 *.lic
+
+# Local viewer environment created by ./spa-viz setup
+.venv/

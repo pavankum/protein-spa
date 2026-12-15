@@ -26,6 +26,7 @@ from protein_spa.viz._util import MOLSTAR_VERSION, error
 
 STRUCTURE_SUFFIXES = {".pdb", ".ent"}
 TRAJECTORY_SUFFIXES = {".dcd"}
+MAX_UPLOAD = 200_000_000
 SERVED_SUFFIXES = {".png": "image/png", ".json": "application/json", ".csv": "text/csv",
                    ".html": "text/html; charset=utf-8"}
 PDB_ID = re.compile(r"^[0-9][A-Za-z0-9]{3}$")
@@ -82,6 +83,36 @@ class Backend:
         if not mime:
             raise PermissionError(f"Files of type {path.suffix} are not served")
         return path, mime
+
+    def save_upload(self, name: str, data: bytes) -> dict:
+        """Store a file the user picked in the browser, so any structure can be opened.
+
+        Uploads land in ``<output>/uploads``, which is always one of the allowed
+        roots, so the normal ``open`` path can read them afterwards.
+        """
+        from protein_spa.viz._util import sanitize_name
+
+        if len(data) > MAX_UPLOAD:
+            raise ValueError(f"The file is larger than {MAX_UPLOAD // 1_000_000} MB")
+        if not data:
+            raise ValueError("The file is empty")
+        stem = Path(str(name or "")).name
+        suffix = Path(stem).suffix.lower()
+        kind = "structure" if suffix in STRUCTURE_SUFFIXES else "traj" if suffix in TRAJECTORY_SUFFIXES else None
+        if kind is None:
+            allowed = ", ".join(sorted(STRUCTURE_SUFFIXES | TRAJECTORY_SUFFIXES))
+            raise ValueError(f"{stem or 'The file'} is not a kind this viewer reads ({allowed})")
+        safe = f"{sanitize_name(Path(stem).stem)}{suffix}"
+        target = self.out("uploads") / safe
+        if target.exists() and target.read_bytes() != data:
+            for n in range(1, 1000):
+                candidate = target.with_name(f"{Path(safe).stem}-{n}{suffix}")
+                if not candidate.exists() or candidate.read_bytes() == data:
+                    target = candidate
+                    break
+        target.write_bytes(data)
+        return {"success": True, "path": str(target), "name": target.name, "kind": kind,
+                "bytes": len(data)}
 
     def session(self, sid) -> Session:
         with self._lock:

@@ -27,6 +27,10 @@
 
       <section id="tab-open" class="panel">
         <h2>Open a structure</h2>
+        <div id="upload-row" class="row upload" hidden>
+          <label>From this computer <input id="upload-file" type="file" accept=".pdb,.ent,.dcd" multiple></label>
+          <span class="muted">PDB (+ a DCD to play) · drag files onto this page</span>
+        </div>
         <label>Structure (PDB)<input id="structure-path" type="text" placeholder="/path/to/structure.pdb"></label>
         <label>Trajectory (DCD, optional)<input id="trajectory-path" type="text" placeholder="/path/to/traj.dcd"></label>
         <div class="row">

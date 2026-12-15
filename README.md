@@ -42,14 +42,51 @@ Without an OpenEye licence, the open-source backend (PDBFixer and OpenMM) is use
 
 ## Structure review tools (`spa_viz`)
 
-A browser GUI, an MCP server and an MCP App for looking at structures before and during preparation:
-triage findings tied to the [protein preparation checklist](protein_prep_checklist.pdf), a Mol* viewer
-with pLDDT/B-factor colouring and trajectory playback, PyMOL previews, visual-review records,
-RMSD/Rg/RMSF checks and standalone HTML export.
+A local website for looking at structures before and during preparation: triage findings tied to the
+[protein preparation checklist](protein_prep_checklist.pdf), a Mol* viewer with pLDDT/B-factor colouring
+and trajectory playback, PyMOL previews, visual-review records, RMSD/Rg/RMSF checks and standalone HTML
+export. The same code also runs as an MCP server and an MCP App for coding agents.
+
+### Run it on your own laptop
 
 ```bash
-spa-viz gui AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb   # prints a 127.0.0.1 URL
+git clone <this repo> && cd protein-spa
+./spa-viz
 ```
 
-Both tools share the `protein-spa` environment above. See [spa_viz/README.md](spa_viz/README.md)
+That is the whole setup. On first use the launcher creates a local `.venv` and installs the viewer
+into it; the viewer needs **numpy and the standard library only**, so no conda environment and no
+`mcp` package are required to look at structures. Your browser opens on the page.
+
+Give it any structure you have:
+
+* **drop a file on the page**, or use *From this computer* in the Open tab — any `.pdb`/`.ent`, plus a
+  `.dcd` to play it back. The file is copied into `spa_viz_output/uploads/` and opened;
+* **a path on the command line**: `./spa-viz /anywhere/on/this/machine/model.pdb`;
+* **a PDB ID**: type it in the Open tab and press Fetch (downloads from RCSB);
+* **browse** the folders the server is allowed to read (`--root DIR`, repeatable; the default is the
+  working folder plus the folder of any file you named).
+
+Optional extras, when you need them:
+
+```bash
+./spa-viz setup --full        # trajectory playback, RMSD/Rg/RMSF plots, and the MCP server
+```
+
+PyMOL previews additionally need `pymol-open-source`, which comes from the conda environment above.
+
+### Other ways in
+
+```bash
+./spa-viz triage structure.pdb         # JSON on stdout; also preview, review, analyze, export
+./spa-viz export structure.pdb         # one self-contained HTML file you can send to someone
+./spa-viz mcp                          # MCP server on stdio (registered in .mcp.json)
+```
+
+`./spa-viz` picks the Python itself (`$SPA_VIZ_PYTHON`, `./.venv`, `./envs/spa-viz`,
+`~/conda_envs/spa-viz`, or the active environment), so nothing has to be activated first. A path as the
+first argument means `gui <path>`. Inside an activated environment, the installed `spa-viz` command and
+`python -m protein_spa.viz` do the same.
+
+See [protein_spa/viz/README.md](protein_spa/viz/README.md)
 for the MCP setup, CLI, security model and limitations.

@@ -105,23 +105,29 @@ pytest -q                                                 # 22 tests; builds the
 ```
 
 * `environment.yml` installs the package in editable mode (`pip -e .`), which puts `spa-viz` on PATH.
+  After the move to `protein_spa/viz/`, an environment installed before it must be reinstalled
+  (`pip uninstall -y spa-viz && pip install -e .`), or the old `spa-viz` script fails with
+  `No module named spa_viz`. `./spa-viz` at the repo root works either way.
 * **`mcp` must stay at 1.30.0.** A plain `pip install mcp` gave 2.3.0, whose low-level server API is different.
 * The browser tests pass `--use-angle=swiftshader` because titan has no GPU. That flag should be harmless on a Mac;
-  drop it from `CHROME_ARGS` in `tests/test_browser.py` if WebGL misbehaves.
+  drop it from `CHROME_ARGS` in `protein_spa/tests/test_browser.py` if WebGL misbehaves.
 
 ### Run the GUI (no tunnel needed locally)
 
 ```bash
-spa-viz gui AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb --port 8765
-# open the printed http://127.0.0.1:8765/<token>/ URL
+# open the printed http://127.0.0.1:<port>/<token>/ URL (8765, or a free port if that one is taken)
+./spa-viz AI-hackathon-resources/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb
 ```
 
-To try trajectory playback you need a small trajectory: `python tests/make_md_fixture.py tests/_fixtures` writes
+To try trajectory playback you need a small trajectory: `python protein_spa/tests/make_md_fixture.py protein_spa/tests/_fixtures` writes
 `sap_topology.pdb` + `sap_traj.dcd` (PIAS1 residues 1–65, solvated, 20 frames). Open them in the GUI's Open tab.
 
 ### Claude Code
 
 `.mcp.json` registers the server; Claude Code asks for approval the first time.
+
+`.mcp.json` runs `./spa-viz mcp`, which resolves the environment itself. Set `SPA_VIZ_PYTHON` only if the
+environment is not at `./envs/spa-viz` or `~/conda_envs/spa-viz`:
 
 ```bash
 export SPA_VIZ_PYTHON="$PWD/envs/spa-viz/bin/python"    # before starting `claude` in the repo
@@ -137,7 +143,7 @@ not start the server in the repo folder, so `--root` and `SPA_VIZ_OUTPUT` must b
   "mcpServers": {
     "protein-spa": {
       "command": "/ABS/PATH/protein-spa/envs/spa-viz/bin/python",
-      "args": ["-m", "spa_viz", "mcp", "--root", "/ABS/PATH/protein-spa"],
+      "args": ["-m", "protein_spa.viz", "mcp", "--root", "/ABS/PATH/protein-spa"],
       "env": {"SPA_VIZ_OUTPUT": "/ABS/PATH/protein-spa/spa_viz_output",
               "PYTHONPATH": "/ABS/PATH/protein-spa"}
     }
