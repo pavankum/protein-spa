@@ -50,7 +50,7 @@ All code lives in `protein_spa/`:
 | `protein_spa/viz/` | Structure review: triage, Mol* GUI, MCP server and MCP App (`spa-viz`) |
 | `protein_spa/data/` | `prep_input.json`, the settings file read by default |
 | `protein_spa/tests/` | Tests, test structures (`data/pdb_tests/`) and saved results (`results/`) |
-| `protein_spa/hackathon/` | The hackathon team template: demo app, merge queue and challenge tasks |
+| `protein_spa/hackathon/` | The hackathon team template (copied from beta-sheet/AI-hackathon-resources): demo app, merge queue and challenge tasks |
 
 ## Structure review tools (`spa_viz`)
 

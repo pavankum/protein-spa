@@ -1,4 +1,6 @@
 > This folder is the hackathon team template, kept inside protein-spa under `protein_spa/hackathon/`. Its test structures live in `protein_spa/tests/data/pdb_tests/`.
+>
+> Upstream: https://github.com/beta-sheet/AI-hackathon-resources (files copied at commit `222ca97`).
 
 # AI hackathon team template
 
