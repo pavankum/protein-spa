@@ -26,6 +26,19 @@ python -m protein_spa prep 9GNO --ph 7.5 --salt 150 --engines openmm,gromacs
 
 Without an OpenEye licence, the open-source backend (PDBFixer and OpenMM) is used. `python -m protein_spa prep --help` lists every option.
 
+### Re-refining the structure first (optional)
+
+`--rerefine` refines an X-ray entry again, against the diffraction data deposited with it, before anything else is done. It needs your own [Phenix](https://phenix-online.org) installation:
+
+```bash
+source <phenix folder>/phenix_env.sh
+python -m protein_spa prep 4W53 --no-config --rerefine
+```
+
+The method is "refinement 1" of [OpenADMET/pxr_xtal_re-refinement](https://github.com/OpenADMET/pxr_xtal_re-refinement) (Apache-2.0), except that the deposited R-free set is kept so that R-free before and after can be compared. Re-refinement does not always help: OpenADMET kept the original deposition for 20 of their 64 structures. The change log gives both R-free values and asks you to review the result; the refined model, new map and Phenix logs are in `<name>_prep/input/rerefine/`.
+
+It is slow (15 minutes on 8 cores for 4W53, a 164-residue protein), and it does not work for entries without deposited data or with ligand codes longer than three characters.
+
 ## Outputs
 
 `prep` writes these files to `<name>_prep/`:

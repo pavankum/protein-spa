@@ -1,9 +1,9 @@
 """Resolve the input (PDB ID, PDB file or mmCIF file) and fetch reference data.
 
-Network access is used only for: downloading an entry by PDB ID, the wwPDB
-validation report (ligand RSCC, II.6) and Chemical Component Dictionary
-SMILES (ligand bond orders and stereochemistry, IV.1-IV.2). All of it can be
-switched off with ``offline=True``.
+Network access is used only for: downloading an entry by PDB ID, its
+diffraction data (with ``--rerefine``), the wwPDB validation report (ligand
+RSCC, II.6) and Chemical Component Dictionary SMILES (ligand bond orders and
+stereochemistry, IV.1-IV.2). All of it can be switched off with ``offline=True``.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from .util import sha256_file
 PDB_ID_RE = re.compile(r"^[0-9][A-Za-z0-9]{3}$")
 _UA = {"User-Agent": "protein-spa"}
 RCSB_ENTRY = "https://files.rcsb.org/download/{id}.cif"
+RCSB_STRUCTURE_FACTORS = "https://files.rcsb.org/download/{id}-sf.cif"
 RCSB_VALIDATION = "https://files.rcsb.org/pub/pdb/validation_reports/{mid}/{id}/{id}_validation.xml.gz"
 RCSB_CHEMCOMP = "https://data.rcsb.org/rest/v1/core/chemcomp/{code}"
 
@@ -86,6 +87,14 @@ def resolve(src: str, workdir: Path, offline: bool = False) -> Source:
     except (urllib.error.URLError, OSError) as exc:
         raise InputError(f"could not download {pdb_id} from the RCSB: {exc}") from exc
     return Source(dest, pdb_id, True, sha256_file(dest), "cif", src)
+
+
+def fetch_structure_factors(pdb_id: str, dest: Path) -> None:
+    """Download the diffraction data deposited with an entry."""
+    try:
+        _download(RCSB_STRUCTURE_FACTORS.format(id=pdb_id), dest)
+    except (urllib.error.URLError, OSError) as exc:
+        raise InputError(f"could not download the diffraction data of {pdb_id} from the RCSB: {exc}") from exc
 
 
 def fetch_validation(pdb_id: str, workdir: Path) -> Path | None:

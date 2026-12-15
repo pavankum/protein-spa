@@ -86,7 +86,7 @@ def _options(args) -> Options:
         pka_margin=getattr(args, "pka_margin", 1.0),
         ligand_protonation=getattr(args, "ligand_protonation", "auto"),
         residue_names=getattr(args, "residue_names", "amber"), offline=args.offline,
-        parametrize=not getattr(args, "no_parametrize", True),
+        rerefine=getattr(args, "rerefine", False), parametrize=not getattr(args, "no_parametrize", True),
         engines=tuple(e.strip().lower() for e in getattr(args, "engines", "openmm").split(",") if e.strip()),
         solvate=getattr(args, "solvate", "auto"), padding_nm=getattr(args, "padding", 1.0),
         box_shape=getattr(args, "box_shape", "cube"), salt_method=getattr(args, "salt_method", "neutralize"),
@@ -116,6 +116,10 @@ def main(argv=None) -> int:
                        help="auto: OpenEye reasonable protomer when available, otherwise the CCD form")
     build.add_argument("--residue-names", choices=("amber", "pdb"), default="amber",
                        help="write HID/HIE/HIP/ASH/GLH/LYN/CYX/CYM (amber) or parent names (pdb)")
+
+    prep.add_argument("--rerefine", action="store_true",
+                      help="first re-refine the crystal structure against its deposited data with Phenix, which must "
+                           "be on the PATH (slow: many minutes, longer for large structures)")
 
     par = prep.add_argument_group("parametrization with OpenFF Interchange (Parts V-VII)")
     par.add_argument("--no-parametrize", action="store_true", help="stop after preparation")

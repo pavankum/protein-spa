@@ -18,12 +18,12 @@ import gemmi
 import numpy as np
 
 from . import __version__
-from . import assess, clean, components, ligand, parametrize, protonation, sources, structure, validate
+from . import assess, clean, components, ligand, parametrize, protonation, rerefine, sources, structure, validate
 from .parametrize import ParamOptions
 from .build_openmm import OpenMMBackend, build_loops
 from .caps import detect_caps
 from .changelog import ChangeLog, Checklist, dump_json
-from .chem import AMBIGUOUS_EXCIPIENTS, AMBER_VARIANTS, CAPS, FF_IONS, ION_CHARGE, STATE_WORDS, WATER
+from .chem import AMBIGUOUS_EXCIPIENTS, AMBER_VARIANTS, CAPS, FF_IONS, ION_CHARGE, STATE_WORDS
 from .finalize import (detect_flips, detect_states, normalise, order_and_segment, pdb_text,
                        snapshot_flippable)
 from .structure import coords, is_protein_residue, res_label, subset
@@ -60,6 +60,7 @@ class Options(ParamOptions):
     ligand_protonation: str = "auto"  # auto | openeye | none
     residue_names: str = "amber"      # amber | pdb
     offline: bool = False
+    rerefine: bool = False            # re-refine against the deposited data with Phenix (see rerefine.py)
     parametrize: bool = True          # run the OpenFF Interchange stage (settings: ParamOptions)
     # Settings that usually come from prep_input.json (see config.py)
     ph_known: bool = True             # False: the pH is a placeholder, flagged as an assumption
@@ -132,15 +133,23 @@ def analyse(opts: Options) -> Context:
     predicted = {"yes": True, "no": False}.get(opts.predicted, structure.is_predicted(st, src.path))
     meta = structure.describe(st, src.path, predicted)
     pdb_id = src.pdb_id or (st.name.upper() if sources.is_pdb_id(st.name or "") and not predicted else None)
-    validation = None
-    if pdb_id and not opts.offline and not predicted:
+    validation = refinement = None
+    if opts.rerefine:
+        if opts.offline or not pdb_id or "X-RAY" not in meta.method:
+            raise RuntimeError("--rerefine needs an X-ray entry with a PDB ID, and network access to download its data")
+        refinement = rerefine.run(st, pdb_id, inputs_dir / "rerefine", log)
+        meta.r_work, meta.r_free = refinement["final_r_work"], refinement["final_r_free"]
+        # These, like the validation report, describe the deposited model.
+        meta.dpi_blow = meta.dpi_cruickshank = None
+        meta.extra.pop("esu_rfree", None)
+    elif pdb_id and not opts.offline and not predicted:
         vpath = sources.fetch_validation(pdb_id, inputs_dir)
         if vpath:
             validation = sources.parse_validation(vpath)
             _fill_from_validation(meta, validation, log)
     report: dict = {"input": {"given": src.given, "path": str(src.path), "pdb_id": pdb_id, "sha256": src.sha256,
                               "downloaded": src.downloaded, "format": src.fmt,
-                              "validation_report": bool(validation)},
+                              "validation_report": bool(validation), "rerefinement": refinement},
                     "metadata": asdict(meta)}
     _log_settings(opts, log)
     _cross_check(opts, meta, log)
@@ -369,7 +378,7 @@ def run(opts: Options) -> dict:
 
     before_atoms = {(ch.name, r.seqid.num, r.seqid.icode): {a.name for a in r} for ch in work[0] for r in ch
                     if is_protein_residue(r)}
-    n_water = _count_waters(work)
+    n_water = structure.count_waters(work)
     work = backend.complete_heavy_atoms(work, ends.real_c)
     _log_rebuilt(work, before_atoms, truncated, lig_xyz, opts.site_cutoff, backend.name, log, checklist)
     n_water = _log_water_loss(work, n_water, f"{backend.name} because they clashed with rebuilt side chains", log)
@@ -531,12 +540,8 @@ def _cap_policy(ends, opts, log) -> None:
                    "a terminal charge", ("III.3",))
 
 
-def _count_waters(st) -> int:
-    return sum(1 for ch in st[0] for r in ch if r.name in WATER)
-
-
 def _log_water_loss(st, before: int, why: str, log) -> int:
-    after = _count_waters(st)
+    after = structure.count_waters(st)
     if after < before:
         log.removed(f"{before - after} crystallographic water(s) deleted by {why}", ("VI.2",))
     return after
@@ -747,7 +752,8 @@ def _log_validation(ffres, clash_list, dups, ligchem, comps, opts, log, checklis
                       "see the change log.")
     lig = [c for c in comps if c.is_ligand]
     if lig:
-        checklist.set("IV.4", "PASS", "Experimental ligand pose kept unchanged.")
+        checklist.set("IV.4", "PASS", "Experimental ligand pose kept unchanged"
+                      + (" after re-refinement." if opts.rerefine else "."))
         checklist.set("IV.5", "REVIEW", "Ligand rotamers and ring orientations were not re-examined.")
         checklist.set("IV.6", "REVIEW" if near else "PASS",
                       f"{len(near)} close contact(s) within {opts.site_cutoff:g} Å of the ligand; hydrogen bonds and "

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 import gemmi
 import numpy as np
 
-from .chem import CAPS, STANDARD_AA, AMBER_VARIANTS
+from .chem import CAPS, STANDARD_AA, AMBER_VARIANTS, WATER
 
 PREDICTED_MARKERS = ("ALPHAFOLD", "COLABFOLD", "ESMFOLD", "ROSETTAFOLD", "OPENFOLD",
                      "_MA_QA_METRIC", "PREDICTED MODEL", "BOLTZ", "CHAI-1")
@@ -348,6 +348,10 @@ def rename_residues(st: gemmi.Structure, mapping: dict) -> None:
 
 def protein_residue_count(st: gemmi.Structure) -> int:
     return sum(1 for ch in st[0] for r in ch if is_protein_residue(r) or r.name in CAPS)
+
+
+def count_waters(st: gemmi.Structure) -> int:
+    return sum(1 for ch in st[0] for r in ch if r.name in WATER)
 
 
 def heavy_atom_count(st: gemmi.Structure) -> int:

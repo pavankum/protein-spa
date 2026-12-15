@@ -62,6 +62,7 @@ Pipeline modules, in the order the run uses them:
 | Module | Role |
 |---|---|
 | `sources.py` | Fetch/resolve input, SHA-256 it, pull the wwPDB validation report and CCD SMILES |
+| `rerefine.py` | Optional (`--rerefine`): refine the deposited model again with Phenix before anything reads it |
 | `structure.py` | Load, describe, select assembly/chains, trim low-pLDDT regions, shared `make_atom`/`subset` |
 | `assess.py` | Part II assessment of the **unmodified** input (resolution, R-free, DPI, RSCC, packing, occupancy) |
 | `components.py` | Classify every non-polymer group and give each a default keep/remove decision with a reason |
@@ -166,6 +167,25 @@ won), **cross-check** (compared against the file's own metadata), **default**, *
 step done differently here) or **not supported**. Nothing is silently ignored; "not supported" fields appear
 in the change log under "Needs your review" and in the JSON report. Command-line flags always beat the file.
 
+### 4.10 Re-refinement is opt-in, and its result is never trusted silently
+`--rerefine` follows "refinement 1" of OpenADMET's `pxr_xtal_re-refinement` (the method they chose for 37 of
+their 44 re-refined structures). Decisions:
+
+- **The deposited R-free flags are kept.** The reference script passes `r_free_flags.generate=true`, which makes
+  Phenix ignore them and draw a new set, most of which the deposited model was already refined against. On 4W53
+  that changed the starting R-free from 0.191 to 0.177. Do not "restore" that setting.
+- **"Before" is the R-free after scaling, not the log's `Start R-work` line.** That line precedes bulk-solvent
+  correction (R-free 0.635 for 4W53, against 0.191 scaled), so every run would look like a success.
+- **gemmi converts the data, not `phenix.cif_as_mtz`**, which fails on 4NY9 and 5R7Y and writes duplicate R-free
+  columns for others (5X0R, 6HVI, 7AX8, 7GGZ). Values were identical on the 13 entries where both work.
+- **Refined atoms are copied into the deposited structure** rather than reading Phenix's file as the input, so
+  the sequence, assemblies and chain labels survive. Phenix puts new waters in a chain `S` that belongs to no
+  assembly; they join the nearest protein chain.
+- **II.4 and II.6 become UNKNOWN**, because the wwPDB report describes the deposited model.
+- **Left out:** "refinement 2" (eLBOW with MOPAC restraints from SMILES; chosen for 7 of 44) and any
+  `prep_input.json` field. Ligand codes over three characters (9GNO's `A1INI`) are refused: `ready_set` reads
+  only PDB format, and an alias could match another molecule's restraints.
+
 ## 5. What is verified, and what is not
 
 **Verified in this session on `fab0748`:**
@@ -177,8 +197,8 @@ in the change log under "Needs your review" and in the JSON report. Command-line
 | `inspect 9GNO` with and without `--no-config` | Different results — see §7.1 |
 | `prep_input.json` parses as strict JSON | **No** — trailing comma, line 123 |
 
-**The 22 tests cover `protein_spa.viz` only.** Every one of them imports from `protein_spa.viz.*`; not a
-single test exercises the preparation pipeline. That is exactly why two crashes reached `main` (§6). **The
+**Those 22 tests cover `protein_spa.viz` only.** `test_rerefine.py` (added later) covers the re-refinement step
+with stand-ins for Phenix, but still no test exercises the rest of the preparation pipeline. That is exactly why two crashes reached `main` (§6). **The
 highest-value contribution right now is a test that runs a small preparation end to end.**
 
 **Per-structure status.** "Older commit" means the result predates the fixes in §6 and has not been re-run.
