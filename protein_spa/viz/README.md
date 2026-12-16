@@ -5,7 +5,7 @@ One set of structure-review tools that you can reach three ways:
 | Front end | Start it with | Use it for |
 |---|---|---|
 | **Browser GUI** | `spa-viz gui structure.pdb [--traj run.dcd]` | Looking at a system yourself: triage list, Mol* viewer, playback, previews, reviews, analysis, export |
-| **MCP server** | `python -m spa_viz mcp` (registered in `.mcp.json`) | Letting Claude (or any MCP client) triage, render, review and analyse |
+| **MCP server** | `python -m protein_spa.viz mcp` (registered in `.mcp.json`) | Letting Claude (or any MCP client) triage, render, review and analyse |
 | **MCP App** | the `show_structure` tool | The same viewer shown inline in hosts that render MCP Apps |
 
 All three run the same code: a single page (`assets/gui/`) over a shared operation layer (`backend.py`).
@@ -59,10 +59,14 @@ ssh -N -L 8765:127.0.0.1:8765 you@titan.cl.csun.edu     # keep it open, then ope
 
 ## MCP server
 
-`.mcp.json` registers the server for Claude Code in this repo. Point it at the env's Python:
+`.mcp.json` registers the server for Claude Code in this repo. It starts the server with `$SPA_VIZ_PYTHON`,
+or with plain `python` when that is not set. Set it to the Python of the environment the tools are installed
+in, or the server fails to start (`Connection closed`), because the `python` first on your PATH usually has no
+`mcp` package:
 
 ```bash
-export SPA_VIZ_PYTHON=/storage/storage1/sayoub/conda_envs/spa-viz/bin/python
+conda activate protein-spa
+export SPA_VIZ_PYTHON=$(which python)   # before starting `claude` in this repo
 ```
 
 Tools: `triage_structure`, `render_structure_preview` (returns the PNGs as images), `register_visual_review`,

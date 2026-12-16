@@ -26,13 +26,15 @@ python -m protein_spa prep 9GNO --ph 7.5 --salt 150 --engines openmm,gromacs
 
 Without an OpenEye licence, the open-source backend (PDBFixer and OpenMM) is used. `python -m protein_spa prep --help` lists every option.
 
+Settings can also come from a JSON file, with `--config FILE`; `protein_spa/data/prep_input.json` shows the format and every field it understands. Options given on the command line win over the file, and every field of the file is reported in the change log as applied, overridden, cross-checked or not supported.
+
 ### Re-refining the structure first (optional)
 
 `--rerefine` refines an X-ray entry again, against the diffraction data deposited with it, before anything else is done. It needs your own [Phenix](https://phenix-online.org) installation:
 
 ```bash
 source <phenix folder>/phenix_env.sh
-python -m protein_spa prep 4W53 --no-config --rerefine
+python -m protein_spa prep 4W53 --rerefine
 ```
 
 The method is "refinement 1" of [OpenADMET/pxr_xtal_re-refinement](https://github.com/OpenADMET/pxr_xtal_re-refinement) (Apache-2.0), except that the deposited R-free set is kept so that R-free before and after can be compared. Re-refinement does not always help: OpenADMET kept the original deposition for 20 of their 64 structures. The change log gives both R-free values and asks you to review the result; the refined model, new map and Phenix logs are in `<name>_prep/input/rerefine/`.
@@ -63,7 +65,7 @@ All code lives in `protein_spa/`:
 |---|---|
 | `protein_spa/*.py` | The preparation pipeline, its shared checks (`checks.py`), vocabularies (`chem.py`) and helpers (`util.py`) |
 | `protein_spa/viz/` | Structure review: triage, Mol* GUI, MCP server and MCP App (`spa-viz`) |
-| `protein_spa/data/` | `prep_input.json`, the settings file read by default |
+| `protein_spa/data/` | `prep_input.json`, an example settings file for `--config` |
 | `protein_spa/tests/` | Tests, test structures (`data/pdb_tests/`) and saved results (`results/`) |
 | `protein_spa/hackathon/` | The hackathon team template (copied from beta-sheet/AI-hackathon-resources): demo app, merge queue and challenge tasks |
 
@@ -76,6 +78,8 @@ RMSD/Rg/RMSF checks and standalone HTML export.
 
 ```bash
 spa-viz gui protein_spa/tests/data/pdb_tests/PIAS1/AF-O75925-F1-model_v6.pdb   # prints a 127.0.0.1 URL
+
+export SPA_VIZ_PYTHON=$(which python)   # the MCP server in .mcp.json needs this; set it before `claude`
 ```
 
 Both tools share the `protein-spa` environment above. See [protein_spa/viz/README.md](protein_spa/viz/README.md)

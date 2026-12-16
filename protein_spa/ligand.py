@@ -36,7 +36,6 @@ class LigandChem:
     problems: list[str] = field(default_factory=list)
     stereo_ok: bool | None = None
     charge: int = 0
-    charge_before: int = 0
     protomer_note: str = ""
     is_ligand: bool = False
     dist: float | None = None
@@ -198,7 +197,6 @@ def build(res: gemmi.Residue, chain: str, smiles: str | None, source: str, proto
     lc.stereo_ok, mismatched = _compare_stereo(template, mol, match, names)
     if not lc.stereo_ok:
         lc.problems.append("3D stereochemistry differs from the definition at " + ", ".join(mismatched))
-    charge_before = Chem.GetFormalCharge(mol)
     if protomer in ("openeye", "fixpka"):
         _reasonable_protomer.messages = []
         new, note = _reasonable_protomer(mol, protomer)
@@ -219,7 +217,6 @@ def build(res: gemmi.Residue, chain: str, smiles: str | None, source: str, proto
     _set_pdb_info(mol, names, res, chain)
     lc.mol = mol
     lc.charge = Chem.GetFormalCharge(mol)
-    lc.charge_before = charge_before
     return lc
 
 

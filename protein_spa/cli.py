@@ -10,9 +10,6 @@ from pathlib import Path
 from . import config
 from .pipeline import DEFAULT_PH, Options, analyse, run
 
-# The settings file used when --config is not given (edit it, or pass --config FILE).
-DEFAULT_CONFIG = Path(__file__).with_name("data") / "prep_input.json"
-
 # Command-line flags and the Options field each one sets. A flag given explicitly wins over the file.
 _FLAG_TO_OPTION = {
     "--ph": "ph", "--salt": "salt_mM", "--chains": "chains", "--assembly": "assembly",
@@ -30,11 +27,9 @@ _FLAG_TO_OPTION = {
 
 
 def _common(p: argparse.ArgumentParser) -> None:
-    cfg = p.add_argument_group("settings file (prep_input.json)")
-    cfg.add_argument("--config", type=Path,
-                     help="settings file to read (default: the bundled protein_spa/data/prep_input.json)")
-    cfg.add_argument("--no-config", action="store_true",
-                     help="ignore the settings file: command-line options and built-in defaults only")
+    p.add_argument("--config", type=Path,
+                   help="settings file to read (see protein_spa/data/prep_input.json for the format); "
+                        "without it only the command-line options and the built-in defaults are used")
     p.add_argument("source", help="PDB ID (downloaded from the RCSB), or a .pdb/.ent/.cif file (optionally .gz)")
     sel = p.add_argument_group("selection (checklist Part I)")
     sel.add_argument("--chains", help="comma-separated chains to keep (after assembly generation)")
@@ -98,11 +93,12 @@ def _options(args) -> Options:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        prog="protein-spa",
+        prog="protein-spa", allow_abbrev=False,  # an abbreviated flag used to be accepted, then ignored
         description="Checklist-driven preparation of protein structures for MD, with a change log.")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    prep = sub.add_parser("prep", help="prepare a structure and write the prepared files, change log and report")
+    prep = sub.add_parser("prep", allow_abbrev=False,
+                          help="prepare a structure and write the prepared files, change log and report")
     _common(prep)
     build = prep.add_argument_group("building (Part III)")
     build.add_argument("--backend", choices=("auto", "spruce", "openmm"), default="auto",
@@ -141,14 +137,16 @@ def main(argv=None) -> int:
                      help="ligand charges: auto = OpenEye AM1-BCC-ELF10, then AmberTools AM1-BCC, then NAGL")
     par.add_argument("--seed", type=int, default=0, help="random seed for ion placement and loop building")
 
-    insp = sub.add_parser("inspect", help="assess the structure and list its components without changing it")
+    insp = sub.add_parser("inspect", allow_abbrev=False,
+                          help="assess the structure and list its components without changing it")
     _common(insp)
 
+    argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
     opts = _options(args)
-    if not args.no_config:
+    if args.config:
         try:
-            opts = _apply_config(args, opts)
+            opts = _apply_config(args, opts, _given(argv))
         except (ValueError, OSError) as exc:
             print(f"protein-spa: error: {exc}", file=sys.stderr)
             return 2
@@ -174,14 +172,21 @@ def main(argv=None) -> int:
     return 0
 
 
-def _apply_config(args, opts: Options) -> Options:
-    """Merge the settings file into ``opts``; the file's own decisions and warnings travel with the options."""
+def _given(argv) -> set:
+    """Option fields named on the command line; they win over the settings file."""
     given = {"source"}
-    for token in sys.argv[1:]:
+    for token in argv:
         flag = token.split("=", 1)[0]
+        if flag not in _FLAG_TO_OPTION and flag[:1] == "-" and flag[:2] != "--":
+            flag = flag[:2]  # a short option may be joined to its value: -omine
         if flag in _FLAG_TO_OPTION:
             given.add(_FLAG_TO_OPTION[flag])
-    path = Path(args.config or DEFAULT_CONFIG)
+    return given
+
+
+def _apply_config(args, opts: Options, given: set) -> Options:
+    """Merge the settings file into ``opts``; the file's own decisions and warnings travel with the options."""
+    path = Path(args.config)
     if not path.is_file():
         raise ValueError(f"settings file not found: {path}")
     result = config.apply(path, opts, given)

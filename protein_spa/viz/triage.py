@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
+from protein_spa.checks import PEPTIDE_MAX
 from protein_spa.viz._util import error
 
 from protein_spa.chem import (AMINO_NAMES, CAPS as _PREP_CAPS, EXCIPIENTS, LIPIDS, NUCLEIC,
@@ -239,7 +240,8 @@ def triage_structure(structure_file: str, max_findings_per_category: int = 200) 
             n = name_index.get((chain_id, b_res["resseq"], b_res["icode"], "N"))
             dist = float(np.linalg.norm(xyz[c] - xyz[n])) if c is not None and n is not None else None
             jump = (sb - sa - 1) if sa is not None and sb is not None else 0
-            if jump > 0 or (dist is not None and dist > 2.0):
+            bonded = dist is not None and dist <= PEPTIDE_MAX
+            if (jump > 0 and not bonded) or (dist is not None and dist > PEPTIDE_MAX):
                 gaps.append((a, b_res, jump, dist))
         chains[chain_id] = {"chain": chain_id.strip() or "_", "residues": len(rs),
                             "first": rs[0]["resseq"], "last": rs[-1]["resseq"],

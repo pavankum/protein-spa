@@ -31,6 +31,7 @@ QBRANCH="${QUEUE_BRANCH:-merge-queue}"
 QREF="refs/remotes/$REMOTE/$QBRANCH"
 TURN_LIMIT_MIN="${QUEUE_TURN_LIMIT_MIN:-15}"
 
+QUEUE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$(git rev-parse --show-toplevel)"
 STATE_DIR="$(git rev-parse --git-dir)/merge-queue-state"
 mkdir -p "$STATE_DIR"
@@ -310,6 +311,10 @@ case "$cmd" in
     if [ -z "$(git config hackathon.name || true)" ]; then
       die "give your name once: merge-queue/queue.sh setup \"Your Name\" (each teammate needs a different name)"
     fi
+    # The guard, the hook and the Claude skills all expect this folder at the top of the repo.
+    [ "$QUEUE_DIR" = "$PWD/merge-queue" ] || die "merge-queue/ must sit at the top of the repository, not in \
+$(dirname "${QUEUE_DIR#"$PWD/"}"). Copy the template to a repository of your own; without the move the pre-push \
+guard is not installed and pushes to $(main_branch) are not checked."
     git config core.hooksPath merge-queue/githooks
     chmod +x merge-queue/queue.sh merge-queue/githooks/* 2>/dev/null || true
     echo "Queue name: $(git config hackathon.name). The pre-push guard is on: pushes to $(main_branch) need your turn."

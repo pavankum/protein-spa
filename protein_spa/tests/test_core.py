@@ -135,6 +135,29 @@ def test_analysis(md_fixture, tmp_path):
     assert analyze_trajectory(str(top), str(dcd), rmsf_selection="name XX")["error_code"] == "analysis_selection_empty"
 
 
+def test_analysis_ignores_the_periodic_box(md_fixture, tmp_path):
+    """A second chain in another periodic image is not motion: it used to be measured as 120 A of it."""
+    import mdtraj as md
+
+    top, _ = md_fixture
+    one = md.load(str(top)).atom_slice(md.load(str(top)).topology.select("protein"))
+    two = one.stack(one)
+    box = 8.0
+    xyz = np.repeat(two.xyz, 4, axis=0) + 0.5
+    for frame in range(4):  # the copy hops to a neighbouring image, frame by frame
+        xyz[frame, one.n_atoms:, 0] += box * frame
+    traj = md.Trajectory(xyz, two.topology)
+    traj.unitcell_lengths = np.tile([box, box, box], (len(xyz), 1))
+    traj.unitcell_angles = np.tile([90.0, 90.0, 90.0], (len(xyz), 1))
+    traj[0].save_pdb(str(tmp_path / "dimer.pdb"))
+    traj.save_dcd(str(tmp_path / "dimer.dcd"))
+
+    r = analyze_trajectory(str(tmp_path / "dimer.pdb"), str(tmp_path / "dimer.dcd"), output_dir=str(tmp_path))
+    assert r["success"] and r["imaged"]
+    assert r["rmsd_A"]["max"] < 0.1
+    assert abs(r["rg_A"]["change"]) < 0.1
+
+
 def test_export_static_page_and_budget(md_fixture, tmp_path):
     top, dcd = md_fixture
     r = export_viewer_page(str(top), str(dcd), output_dir=str(tmp_path), max_frames=50)

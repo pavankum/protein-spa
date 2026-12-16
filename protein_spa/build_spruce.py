@@ -137,10 +137,16 @@ class SpruceBackend:
         return from_oe(mol, aliases)
 
     def add_caps(self, st: gemmi.Structure, ends) -> gemmi.Structure:
+        # Spruce caps every chain end it finds, so exclude everything except the ends that were
+        # asked for: protecting only the true termini also capped ends the settings ruled out.
+        wanted = _norm_keys(ends.cap_n | ends.cap_c)
+        if not wanted:
+            return st
         aliases = pdb_aliases(st)
         mol = to_oe(st, aliases)
-        # Spruce caps every chain end it finds; protect the true termini.
-        exclude = _ResiduePred.make(_norm_keys(ends.real_n | ends.real_c))
+        everything = {(ch.name, r.seqid.num, r.seqid.icode if r.seqid.icode.strip() else " ")
+                      for ch in st[0] for r in ch}
+        exclude = _ResiduePred.make(everything - wanted)
         opts = self.oespruce.OECapBuilderOptions()
         with _Capture() as cap:
             self.oespruce.OECapTermini(mol, exclude, opts)
@@ -356,7 +362,6 @@ def _charge(state: str) -> int:
 
 def _better_tautomer(st: gemmi.Structure, key: tuple) -> str:
     """HID or HIE: keep the ring N-H whose hydrogen makes the shorter hydrogen bond."""
-    import numpy as np  # noqa: F401  (kept local: only needed for the distance comparison below)
     chain, num, icode = key
     res = next((r for ch in st[0] if ch.name == chain for r in ch
                 if r.seqid.num == num and r.seqid.icode == icode), None)

@@ -47,12 +47,17 @@ def analyze_trajectory(structure_file: str, trajectory_file: str, align_selectio
     if len(rmsf_atoms) == 0:
         return error("analysis_selection_empty", f"rmsf_selection {rmsf_selection!r} matched no atoms")
     rg_atoms = protein if len(protein) else align
+    # A chain that drifts across the periodic box looks like a huge motion. Put every molecule back
+    # beside the protein first, or RMSD and Rg measure the box, not the structure.
+    anchors = protein_molecules(top, protein)
     reference = None
     rmsd, rg, times = [], [], []
     total = sumsq = None
     n = 0
     try:
         for part in md.iterload(str(traj_path), top=top, chunk=chunk, stride=stride):
+            if anchors and part.unitcell_vectors is not None:
+                part.image_molecules(inplace=True, anchor_molecules=anchors)
             if reference is None:
                 reference = part[0]
             part.superpose(reference, atom_indices=align)
@@ -96,6 +101,7 @@ def analyze_trajectory(structure_file: str, trajectory_file: str, align_selectio
     summary = {
         "created_at": now_iso(), "structure_file": str(top_path.resolve()), "trajectory_file": str(traj_path.resolve()),
         "frames": int(len(rmsd)), "stride": stride, "align_selection": align_selection,
+        "imaged": bool(anchors),
         "rmsf_selection": rmsf_selection,
         "rmsd_A": {"final": round(float(rmsd[-1]), 3), "max": round(float(rmsd.max()), 3),
                    "mean_last_half": round(float(rmsd[len(rmsd) // 2:].mean()), 3)},
@@ -113,6 +119,14 @@ def analyze_trajectory(structure_file: str, trajectory_file: str, align_selectio
                        "rmsd": np.round(rmsd, 4).tolist(), "rg": np.round(rg, 4).tolist(),
                        "rmsf": np.round(rmsf, 4).tolist(), "rmsf_atoms": [int(i) for i in rmsf_atoms],
                        "rmsf_labels": labels}}
+
+
+def protein_molecules(top, protein_atoms) -> list:
+    """Whole molecules that contain protein, as mdtraj's image_molecules wants its anchors."""
+    if not len(protein_atoms):
+        return []
+    wanted = set(int(i) for i in protein_atoms)
+    return [m for m in top.find_molecules() if any(a.index in wanted for a in m)]
 
 
 def _plot(path: Path, x, xlabel, rmsd, rg, rmsf, title):

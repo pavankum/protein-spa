@@ -342,6 +342,7 @@ def run(opts: Options) -> dict:
     n_heavy_in = structure.heavy_atom_count(work)
     n_res_in = structure.protein_residue_count(work)
     clean.strip_hydrogens(work, log)
+    clean.normalise_variants(work, log)
     altlocs = clean.resolve_altlocs(work, lig_xyz, opts.site_cutoff, log, overrides=opts.altloc_overrides)
     clean.convert_modified(work, log)
     clean.apply_decisions(work, comps, opts.site_cutoff, log)
@@ -391,11 +392,18 @@ def run(opts: Options) -> dict:
     # ---- protonation --------------------------------------------------------
     work.setup_entities()
     prop_pdb = outdir / "input" / f"{name}_propka_input.pdb"
-    protonation.write_protein_heavy(work, prop_pdb)
+    renumbered = protonation.write_protein_heavy(work, prop_pdb)
+    moved = [v for k, v in renumbered.items() if k[1] != v[1]]
+    if moved:
+        labels = [f"{c}:{n}{i.strip()}" for c, n, i in moved]
+        log.changed(f"{len(moved)} residue(s) sharing a number with another ({', '.join(labels[:6])}"
+                    f"{'' if len(labels) <= 6 else ', …'}) were numbered afresh for PROPKA, which identifies a "
+                    "residue by chain and number only; their own pKa values are used", ("III.7",), detail=labels)
     pkas, propka_version = {}, "not run"
     if opts.propka_enabled:
         try:
-            pkas, propka_version = protonation.run_propka(prop_pdb, Path(opts.pka_file) if opts.pka_file else None)
+            pkas, propka_version = protonation.run_propka(prop_pdb, Path(opts.pka_file) if opts.pka_file else None,
+                                                          renumbered)
             if opts.pka_file:
                 log.added(f"PROPKA pKa report written to {opts.pka_file}", ("III.7", "VII.8"))
         except Exception as exc:  # PROPKA raises bare exceptions on odd inputs

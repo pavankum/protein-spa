@@ -1,4 +1,4 @@
-"""Command line: python -m spa_viz {gui,mcp,triage,preview,review,analyze,export} ..."""
+"""Command line: python -m protein_spa.viz {gui,mcp,triage,preview,review,analyze,export} ..."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def _roots(args) -> list[Path]:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m spa_viz", description="protein-spa structure review tools")
+    parser = argparse.ArgumentParser(prog="python -m protein_spa.viz", description="protein-spa structure review tools")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def server_opts(p):

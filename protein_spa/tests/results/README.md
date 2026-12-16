@@ -3,7 +3,7 @@
 `4W53/` is the output of
 
 ```bash
-protein-spa prep 4W53 --no-config --engines openmm,gromacs -o protein_spa/tests/results/4W53
+protein-spa prep 4W53 --engines openmm,gromacs -o protein_spa/tests/results/4W53
 ```
 
 4W53 is a small protein, so the run is quick. It is kept as a reference for what a run produces:

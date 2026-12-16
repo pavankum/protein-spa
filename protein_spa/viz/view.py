@@ -110,6 +110,7 @@ class StructureView:
         self.frame_sources = list(range(0, self.n_frames_source, self.stride))
 
         self._traj_top = None
+        self._anchors = []
         self.wrap = bool(self.dcd and self.cell) if wrap is None else bool(wrap and self.cell)
         if wrap and self.dcd and not self.cell:
             self.warnings.append("No periodic cell: wrap skipped.")
@@ -145,6 +146,10 @@ class StructureView:
             return
         self._traj_top = top
         self._backbone = top.select("backbone")
+        # Anchor the wrap on the protein: without anchors a second chain across the box edge is
+        # wrapped away from the first, and the viewer shows a split structure.
+        from protein_spa.viz.analysis import protein_molecules
+        self._anchors = protein_molecules(top, top.select("protein"))
         if self.superpose and len(self._backbone) < 3:
             self.warnings.append("No protein backbone: superpose disabled.")
             self.superpose = False
@@ -172,7 +177,7 @@ class StructureView:
                                   unitcell_angles=angles)
             if self.wrap and lengths is not None:
                 try:
-                    frame.image_molecules(inplace=True)
+                    frame.image_molecules(inplace=True, anchor_molecules=self._anchors or None)
                 except Exception as exc:  # noqa: BLE001 - keep serving unwrapped frames
                     self.wrap = False
                     self.warnings.append(f"Wrap failed and was turned off: {exc}")

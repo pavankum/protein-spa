@@ -34,9 +34,10 @@ class ResState:
     forced: bool = False  # True if the H-placement step must not change it
 
 
-def run_propka(pdb_path: Path, pka_file: Path | None = None) -> tuple[dict, str]:
-    """Run PROPKA on a heavy-atom protein PDB; returns {(chain, num, resname): pKa} and a version string.
+def run_propka(pdb_path: Path, pka_file: Path | None = None, renumbered: dict | None = None) -> tuple[dict, str]:
+    """Run PROPKA on a heavy-atom protein PDB; returns {(chain, num, icode, resname): pKa} and a version.
 
+    ``renumbered`` maps the numbers ``write_protein_heavy`` had to change back to the real residues.
     With ``pka_file``, PROPKA's own .pka report is written there as well.
     """
     import os
@@ -66,13 +67,35 @@ def run_propka(pdb_path: Path, pka_file: Path | None = None) -> tuple[dict, str]
     out = {}
     for group in mol.conformations["AVR"].groups:
         if group.residue_type in ("ASP", "GLU", "HIS", "LYS", "CYS", "TYR", "ARG", "N+", "C-"):
-            out[(group.atom.chain_id, int(group.atom.res_num), group.residue_type)] = float(group.pka_value)
+            chain, num = group.atom.chain_id, int(group.atom.res_num)
+            key = (renumbered or {}).get((chain, num), (chain, num, " "))
+            out[key + (group.residue_type,)] = float(group.pka_value)
     return out, getattr(propka, "__version__", "3")
 
 
-def write_protein_heavy(st: gemmi.Structure, path: Path) -> None:
-    """Protein residues only, heavy atoms, for PROPKA."""
-    subset(st, lambda chain, res: is_protein_residue(res), heavy_only=True).write_pdb(str(path))
+def write_protein_heavy(st: gemmi.Structure, path: Path) -> dict:
+    """Protein residues only, heavy atoms, for PROPKA.
+
+    PROPKA names a residue by chain and number alone, so residues that share a number within a
+    chain (insertion codes: 14, 14A, 14B) would collapse onto one pKa. Each repeat is given a
+    free number instead; the returned {(chain, number): (chain, number, icode)} maps them back.
+    """
+    out = subset(st, lambda chain, res: is_protein_residue(res), heavy_only=True)
+    renumbered: dict = {}
+    for chain in out[0]:
+        used = {r.seqid.num for r in chain}
+        seen: set = set()
+        for res in chain:
+            real = (chain.name, res.seqid.num, res.seqid.icode)
+            if res.seqid.num in seen:
+                res.seqid.num = max(used) + 1
+                used.add(res.seqid.num)
+            else:
+                seen.add(res.seqid.num)
+            res.seqid.icode = " "
+            renumbered[(chain.name, res.seqid.num)] = real
+    out.write_pdb(str(path))
+    return renumbered
 
 
 def disulfides(st: gemmi.Structure) -> tuple[list, list]:
@@ -149,7 +172,7 @@ def decide(st: gemmi.Structure, pkas: dict, ph: float, metal_keys: set, lig_xyz,
             key = (ch.name, r.seqid.num, r.seqid.icode)
             label = res_label(ch.name, r)
             d = min_distance(coords(r), lig_xyz)
-            pka = pkas.get((ch.name, r.seqid.num, r.name))
+            pka = pkas.get((ch.name, r.seqid.num, r.seqid.icode, r.name))
             atoms_bound = bound.get(key, set())
             state, reason, forced = None, "", False
             if key in forced_states:

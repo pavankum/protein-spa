@@ -138,19 +138,9 @@ def apply(path: Path, base, explicit: set[str]) -> ConfigResult:
             rec("ph.known", "applied", "" if known else "pH is flagged as an assumption, not an assay value")
 
     # Structure source and selection.
-    pdb_file, pdb_id = _get(data, "structure.pdb_file"), _get(data, "structure.pdb_id")
-    if "source" in explicit:
-        rec("structure.pdb_file", "overridden", "structure given on the command line")
-        rec("structure.pdb_id", "overridden", "structure given on the command line")
-    elif pdb_file:
-        p = Path(pdb_file)
-        o = replace(o, source=str(p if p.is_absolute() else (root / p)))
-        rec("structure.pdb_file", "applied")
-        rec("structure.pdb_id", "cross-check" if pdb_id else "default", "pdb_file takes precedence" if pdb_id else "")
-    elif pdb_id:
-        o = replace(o, source=str(pdb_id))
-        rec("structure.pdb_id", "applied")
-        rec("structure.pdb_file", "default")
+    # The structure is always named on the command line, so the file's own two fields never apply.
+    rec("structure.pdb_file", "overridden", "structure given on the command line")
+    rec("structure.pdb_id", "overridden", "structure given on the command line")
     o = replace(o, expected_method=_get(data, "structure.source_type"),
                 expected_resolution=_get(data, "structure.resolution_angstrom"))
     rec("structure.source_type", "cross-check", "compared with the experimental method in the file")
@@ -297,7 +287,7 @@ def apply(path: Path, base, explicit: set[str]) -> ConfigResult:
     if "backend" in explicit:
         rec("spruce.enabled", "overridden", "--backend given")
     elif sp.get("enabled") is not None:
-        o = replace(o, backend="spruce" if sp["enabled"] else "openmm")
+        o = replace(o, backend="auto" if sp["enabled"] else "openmm")
         rec("spruce.enabled", "applied", "Spruce used when licensed; otherwise the open-source backend")
     b = sp.get("build") or {}
     for k in ("build_sidechains", "build_loops", "cap_chain_breaks", "delete_clashing_solvent", "allow_truncate"):

@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 import gemmi
 import numpy as np
 
-from .chem import BACKBONE, CONVERTIBLE_MODIFIED, STANDARD_AA, WATER
+from .chem import BACKBONE, CONVERTIBLE_MODIFIED, PROTONATION_VARIANTS, STANDARD_AA, WATER
 from . import checks
 from .structure import coords, is_protein_residue, min_distance, res_label
 from .util import near_text, rolled
@@ -77,8 +77,7 @@ def resolve_altlocs(st: gemmi.Structure, lig_xyz: np.ndarray, site_cutoff: float
             if not labels:
                 continue
             occ = {lab: float(np.mean([a.occ for a in res if a.altloc == lab])) for lab in labels}
-            best = max(occ.values())
-            chosen = next(lab for lab in labels if occ[lab] >= best - 1e-6)
+            chosen = checks.best_altloc(occ)
             want = forced.pop((chain.name, res.seqid.num, res.seqid.icode), None)
             if want is not None:
                 if want in labels:
@@ -112,6 +111,24 @@ def resolve_altlocs(st: gemmi.Structure, lig_xyz: np.ndarray, site_cutoff: float
         log.changed(f"Alternate locations resolved in {len(far)} residue(s) away from the site by keeping the "
                     "highest-occupancy conformer", ("III.4",), detail=[x["residue"] for x in far])
     return decisions
+
+
+def normalise_variants(st: gemmi.Structure, log) -> None:
+    """Rename HID/HIE/HIP/ASH/GLH/LYN/CYM/CYX (and the CHARMM HSD/HSE/HSP) to their parent residue.
+
+    Input already prepared by another tool carries its protonation in the residue name. Those
+    names skip this tool's own pH decision, so they are undone here and decided again from PROPKA.
+    """
+    changed = []
+    for chain in st[0]:
+        for res in chain:
+            if res.name in PROTONATION_VARIANTS:
+                changed.append(f"{res.name} {res_label(chain.name, res).split(' ', 1)[1]}")
+                res.name = PROTONATION_VARIANTS[res.name]
+    if changed:
+        log.changed(f"{len(changed)} residue(s) carried a protonation state in their name "
+                    f"({', '.join(sorted({c.split()[0] for c in changed}))}); renamed to the parent residue so "
+                    "the state is decided again at the assay pH", ("III.7",), detail=changed)
 
 
 def convert_modified(st: gemmi.Structure, log) -> None:

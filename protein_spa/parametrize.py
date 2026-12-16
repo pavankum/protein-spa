@@ -259,9 +259,8 @@ def run(final: gemmi.Structure, ligchem: dict, charge: float, membrane: bool, po
         cat, an = ION_TEXT[popts.cation], ION_TEXT[popts.anion]
         conc_text = (f"{sinfo['conc_M'] * 1000:g} mM {cat.rstrip('+')}{an.rstrip('−')}"
                      + ("" if popts.salt_mM is not None else " (assumed)"))
-        box = (f"a {' × '.join(f'{x:g}' for x in popts.box_size_nm)} nm box" if popts.box_size_nm
-               else f"a {popts.box_shape} box with {popts.padding_nm:g} nm padding")
-        log.added(f"{sinfo['waters_added']:,} TIP3P waters added in {box} ({sinfo['n_atoms']:,} atoms in total)",
+        log.added(f"{sinfo['waters_added']:,} TIP3P waters added in {box_text(popts)} "
+                  f"({sinfo['n_atoms']:,} atoms in total)",
                   ("VI.1", "VI.5"))
         method = {"sltcap": "SLTCAP", "neutralize_inclusive": "salt count includes the counter-ions"}.get(
             popts.salt_method, "neutralise, then add salt")
@@ -387,6 +386,13 @@ def _max_force(ic) -> tuple[float, str]:
     return float(mag[i]), label
 
 
+def box_text(popts) -> str:
+    """How the water box was defined; fixed dimensions leave the shape and padding unused."""
+    if popts.box_size_nm:
+        return "a " + " × ".join(f"{x:g}" for x in popts.box_size_nm) + " nm box"
+    return f"a {popts.box_shape} box with {popts.padding_nm:g} nm padding"
+
+
 def _checklist(checklist, info, popts, solvated, exported, method, readback_ok) -> None:
     checklist.set("V.2", "PASS", f"Ligands parameterised with {popts.ligand_ff}; partial charges {method}.")
     checklist.set("V.4", "PASS", f"OpenFF-recommended combination: {popts.protein_ff} for the protein and "
@@ -403,7 +409,7 @@ def _checklist(checklist, info, popts, solvated, exported, method, readback_ok) 
                       f"({'given' if popts.salt_mM is not None else 'assumed'}); method: {popts.salt_method}.")
         checklist.set("VI.4", "PASS" if info["ion_min_distance"] >= popts.ion_min_distance else "REVIEW",
                       f"Ions placed at least {info['ion_min_distance']:g} Å from the solute.")
-        checklist.set("VI.5", "PASS", f"{popts.box_shape} box with {popts.padding_nm:g} nm padding.")
+        checklist.set("VI.5", "PASS", box_text(popts).removeprefix("a ") + ".")
         checklist.set("VI.7", "PASS", "Periodic box with PME electrostatics; 0.9 nm cutoff is below half the box.")
     checklist.set("VII.3", "PASS", "Bonds to hydrogen constrained by the force field; test the timestep by energy "
                   "conservation before production.")

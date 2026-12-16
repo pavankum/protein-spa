@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import gemmi
 
-from .chem import METAL_ELEMENTS, POLYMER_BACKBONE, expected_heavy, parent
+from .chem import METAL_ELEMENTS, NUCLEIC, POLYMER_BACKBONE, expected_heavy, parent
 from .structure import is_protein_residue
 
 AtomRef = tuple  # (chain index, residue index, atom index)
@@ -78,6 +78,11 @@ def chain_gaps(st: gemmi.Structure, chain: gemmi.Chain) -> list[ChainGap]:
     return out
 
 
+def _is_polymer(res: gemmi.Residue) -> bool:
+    """Residue that can be bonded to the one before or after it in the file."""
+    return is_protein_residue(res) or res.name in NUCLEIC
+
+
 def _atom_key(chain: str, res: gemmi.Residue, atom_name: str) -> tuple:
     return (chain, res.seqid.num, res.seqid.icode.strip(), atom_name)
 
@@ -126,8 +131,8 @@ def close_contacts(st: gemmi.Structure, cutoff: float, hydrogens: bool = False) 
                         continue
                     if atom.altloc != "\0" and other.altloc != "\0" and atom.altloc != other.altloc:
                         continue
-                    if ref_b[0] == ci and abs(ref_b[1] - ri) == 1 and (atom.name in POLYMER_BACKBONE
-                                                                         or other.name in POLYMER_BACKBONE):
+                    if (ref_b[0] == ci and abs(ref_b[1] - ri) == 1 and _is_polymer(res) and _is_polymer(other_res)
+                            and (atom.name in POLYMER_BACKBONE or other.name in POLYMER_BACKBONE)):
                         continue
                     d = atom.pos.dist(other.pos)
                     if d >= cutoff or (atom.name == "SG" and other.name == "SG" and d > 1.7):

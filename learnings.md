@@ -34,8 +34,8 @@ conda activate protein-spa
 export OE_LICENSE=~/.oe_license.txt      # optional; enables the OpenEye Spruce backend
 
 protein-spa inspect 9GNO                                  # assess only, changes nothing
-protein-spa prep 9GNO --no-config --engines openmm,gromacs
-pytest -q                                                 # 22 tests, about 2 minutes
+protein-spa prep 9GNO --engines openmm,gromacs
+pytest -q                                                 # about 3 minutes
 ```
 
 Without an OpenEye licence the open-source backend (PDBFixer + OpenMM) is used automatically. Pinned
@@ -43,7 +43,7 @@ versions in the working environment: OpenFF Toolkit 0.19.1, Interchange 0.5.5, O
 PDBFixer 1.12, PROPKA 3.5.1, RDKit 2026.09.3, OpenEye Toolkits 2026.1.0, `mcp` **pinned at 1.30.0** (the
 low-level server API changed in 2.x and `spa_viz` does not work with it).
 
-**Use `--no-config` unless you mean to use the settings file.** See the trap in §7.
+A settings file is used only when you pass `--config FILE`. See §7.1.
 
 ## 3. Layout
 
@@ -53,7 +53,7 @@ All code lives under `protein_spa/`. This was a deliberate consolidation (see §
 |---|---|
 | `protein_spa/*.py` | The preparation pipeline |
 | `protein_spa/viz/` | Structure review: triage, Mol\* GUI, MCP server, MCP App (`spa-viz`) |
-| `protein_spa/data/prep_input.json` | The settings-file template, read by default |
+| `protein_spa/data/prep_input.json` | Example settings file; read only with `--config` |
 | `protein_spa/tests/` | Tests, test structures (`data/pdb_tests/`), saved results (`results/`) |
 | `protein_spa/hackathon/` | Team template copied from `beta-sheet/AI-hackathon-resources` @ `222ca97`: demo app, merge queue, challenge tasks |
 
@@ -188,18 +188,22 @@ their 44 re-refined structures). Decisions:
 
 ## 5. What is verified, and what is not
 
-**Verified in this session on `fab0748`:**
+**Verified on `5d1830a` plus the audit fixes:**
 
 | Check | Result |
 |---|---|
-| `pytest -q` | **22 passed**, ~2 min |
-| `prep 9GNO --no-config --no-parametrize` | exit 0; **V.1 PASS** (every residue matched an ff14SB/TIP3P template), 7 caps placed, 12 review items |
-| `inspect 9GNO` with and without `--no-config` | Different results — see §7.1 |
+| `pytest -q` | **37 passed**, 2 min 22 s |
+| `protein_spa/hackathon/merge-queue/tests/test-queue.sh` | **38 passed, 0 failed** |
+| `prep 9GNO --no-parametrize` | exit 0; **V.1 PASS** (every residue matched an ff14SB/TIP3P template), 7 caps placed, 12 review items |
+| `prep 1PPB --no-parametrize` | exit 0; the 49 insertion-code residues each get their own pKa (§6) |
+| `inspect 9GNO` with and without the settings file | Different results — see §7.1 |
 | `prep_input.json` parses as strict JSON | **No** — trailing comma, line 123 |
 
-**Those 22 tests cover `protein_spa.viz` only.** `test_rerefine.py` (added later) covers the re-refinement step
-with stand-ins for Phenix, but still no test exercises the rest of the preparation pipeline. That is exactly why two crashes reached `main` (§6). **The
-highest-value contribution right now is a test that runs a small preparation end to end.**
+**What those 37 cover.** `test_core.py` (14) is `protein_spa.viz`; `test_rerefine.py` (3) is the
+re-refinement step with stand-ins for Phenix; `test_prep.py` (11, added 2026-12-16) runs a 35-residue
+protein through the pipeline end to end in about a second and pins each audit bug in §6. The pipeline is no
+longer untested, but everything past the force field check — solvation, ions, Interchange, the engine
+exports — still is (§8.1).
 
 **Per-structure status.** "Older commit" means the result predates the fixes in §6 and has not been re-run.
 
@@ -235,11 +239,52 @@ are deliberately **not** committed; `protein_spa/tests/results/README.md` gives 
 - **Comparing JSON lists against tuples** made a baseline look changed when it had not. Normalise types
   before declaring a regression.
 
+**From the whole-repo audit on 2026-12-16.** Every one of these produced a wrong result silently — the run
+finished and reported success:
+
+- **`spruce.enabled: true` in a settings file aborted the run on a machine without a licence.** It mapped to
+  `backend="spruce"`, which is the "fail if unavailable" setting, rather than `backend="auto"`, which falls
+  back to PDBFixer. A preference became a hard requirement.
+- **Protonation states written into residue names were obeyed, not re-decided.** An input carrying `HID`,
+  `HIE`, `HIP`, `ASH`, `GLH`, `LYN`, `CYM`, `CYX` or the CHARMM `HSD`/`HSE`/`HSP` kept that state whatever
+  PROPKA said, so re-preparing an already-prepared structure at a different pH changed nothing. They are now
+  renamed to the parent residue first (`clean.normalise_variants`), which is logged.
+- **PROPKA gave one pKa to every residue sharing a number.** It identifies a residue by chain and number
+  only, so in 1PPB chain L residues 14, 14A, 14C, 14E, 14H and 14J — six different residues with insertion
+  codes — collapsed onto one entry, and five of them silently took the sixth's pKa. The PROPKA input is now
+  renumbered so every residue is unique, and the results are mapped back.
+- **Chain names longer than one character corrupted every PDB written.** mmCIF allows `AB`; PDB has one
+  column. Chains are now renamed to a free one-character name at selection time (`structure.shorten_chain_names`),
+  logged both as a change and as a review item. Note they are **not** renamed back — outputs use the new
+  names, because restoring them would mean translating every key derived from a chain name.
+- **Spruce capped chain ends the settings had ruled out.** Its capping protects the residues you name and
+  caps the rest, so passing only the true termini capped everything else. It is now given the complement of
+  the ends actually requested.
+- **Trajectory analysis ignored the periodic box.** A chain that drifts across the box edge comes back on the
+  other side, which looks like a huge movement: a two-chain test gave RMSD 120 Å and Rg change 111 Å, where
+  imaging gives 0.003 Å and 0.0. `image_molecules` now runs per chunk with protein anchors, and the JSON
+  records `imaged`.
+- **The clash check excused any two residues numbered `i` and `i+1`.** That exception exists for the bond
+  between consecutive protein or nucleic residues, but it applied to ligands, ions and waters too, hiding
+  real clashes. It is now limited to polymer residues with a backbone atom involved.
+- **Triage and `checks.chain_gaps` disagreed about what a gap is.** Triage called every numbering jump a
+  gap, so a renumbered but fully bonded chain was reported as broken. Both now use the same `PEPTIDE_MAX`
+  distance rule.
+- **Abbreviated options were accepted and then ignored.** argparse expands `--pad` to `--padding`, but the
+  scan that decided which options the command line had given matched the exact flag text, so the value was
+  parsed, overridden by the settings file, and never used. `allow_abbrev=False` now rejects them outright.
+- **Phenix was given the whole machine's core count.** `os.cpu_count()` ignores the CPU affinity a cluster
+  sets, so a two-core allocation asked for eight. `os.sched_getaffinity` is used where available.
+
 ## 7. Traps
 
-### 7.1 The bundled settings file is an example, and it is on by default
-`protein_spa/data/prep_input.json` is read **unless** you pass `--no-config`. It is a template full of
-example values, and they apply to whatever structure you run. On 9GNO it:
+### 7.1 The bundled settings file is an example — give `--config` only when you mean it
+`protein_spa/data/prep_input.json` is a template full of example values, and they apply to whatever
+structure you run. Until 2026-12-15 it was read on *every* run unless `--no-config` was passed, which is
+how the example values reached real runs. Now nothing is read without `--config FILE`, and `--no-config`
+is gone (a script that still passes it stops with "unrecognized arguments").
+
+What the example file does when you do pass it — on 9GNO it:
 
 - removes all 195 crystallographic waters (`waters.mode: within_distance_of_site`, 5 Å) where the default
   keeps them;
@@ -250,8 +295,6 @@ example values, and they apply to whatever structure you run. On 9GNO it:
 - keeps Ca²⁺, which blocks parametrization for structures that have one;
 - **has a trailing comma on line 123**, so `json.load` rejects the file. The tool reads it anyway and
   warns, but any other tool will fail on it.
-
-The committed 4W53 reference and all smoke tests used `--no-config` for this reason.
 
 ### 7.2 PDB format allows only three characters for a residue name
 Modern CCD codes can be five (`A1INI` in 9GNO). PDB output aliases them (`structure.pdb_aliases`) and the
@@ -275,8 +318,9 @@ When this appears, check which residue, and whether a cap was requested but not 
 
 ## 8. Good next tasks
 
-1. **A test that runs a preparation end to end** (4W53 is the fast case) and asserts: ff14SB check passes,
-   system is neutral, no overlaps remain. This is the gap that let real crashes ship.
+1. **Extend `test_prep.py` past the force field check.** It now runs a 35-residue protein end to end in
+   about a second, but with `parametrize=False`: solvation, ion counts, the Interchange round-trip and the
+   GROMACS/Amber/LAMMPS exports still have no test, and the export bug in task 3 is one of them.
 2. **Re-run 6HVI, 8J01, 6V01, 3ZOV and PIAS1** on current `main` and record the results; several of their
    failures may already be fixed.
 3. **Fix the GROMACS export failure** seen on 9GNO (`1 validation error for GROMACSAtom`).

@@ -240,6 +240,7 @@ def select(st: gemmi.Structure, assembly: str, chains: list[str] | None, log) ->
         if dropped:
             log.removed(f"Chains {', '.join(dropped)}: not selected (--chains {','.join(chains)})", ("I.2",))
     st.remove_empty_chains()
+    shorten_chain_names(st, log)
     st.setup_entities()
     return st
 
@@ -335,6 +336,42 @@ def pdb_aliases(st: gemmi.Structure) -> dict:
         used.add(alias)
         out[name] = alias
     return out
+
+
+# Chain names usable in PDB format, which has one column for the chain.
+PDB_CHAIN_NAMES = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+
+
+def shorten_chain_names(st: gemmi.Structure, log) -> dict:
+    """Rename chains whose name is longer than one character, and return {old: new}.
+
+    Everything downstream (Spruce, PDBFixer, PROPKA, the output files) exchanges structures as PDB
+    text, which has a single chain column: a two-character name such as ``AB`` silently became ``B``,
+    and could merge with a real chain ``B``. Renaming here, before anything else reads the chains,
+    keeps the whole run and its outputs consistent.
+    """
+    long_names = [ch.name for ch in st[0] if len(ch.name) > 1]
+    if not long_names:
+        return {}
+    used = {ch.name for ch in st[0] if len(ch.name) == 1}
+    mapping = {}
+    for name in long_names:
+        new = next((c for c in PDB_CHAIN_NAMES if c not in used), None)
+        if new is None:
+            raise ValueError(f"chain {name!r} cannot be renamed: all {len(PDB_CHAIN_NAMES)} one-character chain "
+                             "names are taken, and the preparation tools exchange structures in PDB format, "
+                             "which has one chain column. Select fewer chains with --chains.")
+        used.add(new)
+        mapping[name] = new
+    for ch in st[0]:
+        if ch.name in mapping:
+            ch.name = mapping[ch.name]
+    pairs = ", ".join(f"{old} → {new}" for old, new in mapping.items())
+    log.changed(f"Chain(s) renamed ({pairs}): the preparation tools exchange structures in PDB format, which "
+                "has one chain column. Every output file uses the new names", ("I.2", "V.5"))
+    log.review(f"Chain names changed ({pairs}) to fit the PDB format: map them back before comparing the "
+               "prepared files with the deposited entry", ("I.2", "V.5"))
+    return mapping
 
 
 def rename_residues(st: gemmi.Structure, mapping: dict) -> None:

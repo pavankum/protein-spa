@@ -60,7 +60,7 @@ def run(st: gemmi.Structure, pdb_id: str, workdir: Path, log) -> dict:
           file=sys.stderr)
     _phenix(workdir, "ready_set", f"{pdb_id}.updated.pdb", model)
     args = [mtz, f"{pdb_id}.updated.pdb", *SETTINGS, f"output.prefix={pdb_id}",
-            f"refinement.main.nproc={os.cpu_count() or 1}"]
+            f"refinement.main.nproc={_cores()}"]
     if (workdir / f"{pdb_id}.ligands.cif").exists():  # written for ligands outside Phenix's restraint library
         args.append(f"refinement.input.monomers.file_name={pdb_id}.ligands.cif")
     if not has_free:
@@ -86,6 +86,13 @@ def _phenix(workdir: Path, program: str, output: str, *args: str) -> str:
         last = next((line.strip() for line in reversed(text.splitlines()) if line.strip()), "no output")
         raise RuntimeError(f"phenix.{program} failed ({last[:200]}); see {logfile}")
     return text
+
+
+def _cores() -> int:
+    """Cores this job may use: os.cpu_count() counts the whole machine, including a cluster's other jobs."""
+    if hasattr(os, "sched_getaffinity"):
+        return len(os.sched_getaffinity(0))
+    return os.cpu_count() or 1
 
 
 def write_mtz(sf_cif: Path, out: Path) -> tuple[tuple, bool]:
