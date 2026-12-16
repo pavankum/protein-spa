@@ -188,7 +188,7 @@ their 44 re-refined structures). Decisions:
 
 ## 5. What is verified, and what is not
 
-**Verified on `5d1830a` plus the audit fixes:**
+**Verified on `98eb5f7` (the audit fixes):**
 
 | Check | Result |
 |---|---|
@@ -206,6 +206,8 @@ longer untested, but everything past the force field check — solvation, ions, 
 exports — still is (§8.1).
 
 **Per-structure status.** "Older commit" means the result predates the fixes in §6 and has not been re-run.
+The five structures marked `current` below were re-run on 2026-12-16 with `--no-parametrize`, so they say
+nothing about solvation or the engine exports.
 
 | Structure | Last known result | When |
 |---|---|---|
@@ -213,9 +215,11 @@ exports — still is (§8.1).
 | **9GNO** (CDK2) | Preparation passes V.1/V.6 | current |
 | **1SNC** | Runs; parametrization stops because its Ca²⁺ has no OpenFF Sage parameters — correct behaviour, not a bug | current |
 | **9GNO**, full parametrization | Interchange written, but GROMACS export failed: *"1 validation error for GROMACSAtom"* | older commit |
-| **6HVI** (PFKFB3) | Completed with 43 review items, but ff14SB failed on Arg 17 and Interchange failed | older commit |
-| **8J01** | Preparation completed, 136 review items; ff14SB failed on Phe 34 | older commit |
-| **6V01**, **3ZOV**, **PIAS1** | Crashed on an older commit (`OEPlaceHydrogens` overlap; PROPKA path) — both causes have since been fixed, but these have not been re-run | older commit |
+| **3ZOV** | **Now passes.** V.1 and V.6 PASS, charge −5, no clashes, 18 review items. The crash is gone | current |
+| **8J01** | **Now passes.** V.1 and V.6 PASS, charge −4, 17 review items (was 136). The ff14SB failure on Phe 34 is gone | current |
+| **PIAS1** | **Now passes.** V.1 and V.6 PASS, charge +13, 6 review items. The PROPKA path crash is gone | current |
+| **6HVI** (PFKFB3) | **Still fails V.1**, and the cause is now known: two neutral lysines (§7.3). Not the old "Arg 17" message, which was the same bug seen from a different residue | current |
+| **6V01** | **Still crashes**, in Spruce, before preparation starts: `OEPlaceHydrogens failed: … 'OD1 ASP 21 B' and 'OE1 GLU 32 B' too close 0.49` — two carboxylate oxygens overlap in the deposited file. Failing loudly here is correct (§4.5), but the message is raw OpenEye output, not a checked one | current |
 
 The large generated files (Interchange JSON ≈ 64 MB, OpenMM XML, solvated system, GROMACS `.top`/`.gro`)
 are deliberately **not** committed; `protein_spa/tests/results/README.md` gives the command to regenerate.
@@ -306,6 +310,18 @@ group?` means a segment end was left uncapped or misnamed — not necessarily th
 When this appears, check which residue, and whether a cap was requested but not placed (the log says
 "could not be capped").
 
+**The message also appears when nothing is uncapped at all.** OpenMM's PDB *reader* builds backbone bonds
+from a table of residue names it knows, and `LYN` (neutral lysine) and `CYM` are not in it. Most AMBER
+variant names escape this because the reader renames them to a standard name first — HID, HIE and HIP all
+become HIS, ASH becomes ASP, GLH becomes GLU, CYX becomes CYS — but LYN and CYM have no such mapping, so
+they are read as unknown residues with no peptide bonds. The residue and the one before it then fail to
+match a template, and the error names whichever residue OpenMM reached first, by topology index, not by
+PDB number. That is the whole of 6HVI's V.1 failure: it is the only one of the five test structures with a
+LYN. Writing those two residues as `LYS` and `CYS` fixes it and **keeps the state**, because OpenMM matches
+templates on the atom and bond graph, not on the name — the missing HZ1 is what makes it neutral, so
+ff14SB still picks its LYN template (verified: 6HVI then passes V.1 with charge −2, the two lysines
+neutral). Do not "fix" this by charging the lysines.
+
 ### 7.4 Other things that will bite
 - Mol\* needs `'unsafe-eval'` in the CSP; without it the viewer never starts.
 - mdtraj's DCD reader writes to stdout; the MCP server redirects fd 1 and keeps a private copy for the
@@ -321,8 +337,10 @@ When this appears, check which residue, and whether a cap was requested but not 
 1. **Extend `test_prep.py` past the force field check.** It now runs a 35-residue protein end to end in
    about a second, but with `parametrize=False`: solvation, ion counts, the Interchange round-trip and the
    GROMACS/Amber/LAMMPS exports still have no test, and the export bug in task 3 is one of them.
-2. **Re-run 6HVI, 8J01, 6V01, 3ZOV and PIAS1** on current `main` and record the results; several of their
-   failures may already be fixed.
+2. **Write `LYN` as `LYS` and `CYM` as `CYS` in the PDB files** (§7.3). One place in the PDB-writing path;
+   the atoms already carry the state, so nothing is lost, and it clears 6HVI's V.1 failure. The mmCIF
+   should keep the real name, as it does for five-character ligand codes (§7.2). Needs a test with a
+   neutral lysine mid-chain — `test_prep.py` has the fixture for it.
 3. **Fix the GROMACS export failure** seen on 9GNO (`1 validation error for GROMACSAtom`).
 4. **Membrane detection** reads the title and keywords only; 8J01 is a channel and may not be recognised.
    A lipid-aware or annotation-based check would be better.
