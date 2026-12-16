@@ -89,6 +89,16 @@ def test_prep_with_the_open_source_backend(small_protein, tmp_path):
     assert result["checklist"].items["V.1"][0] == "PASS", result["checklist"].items["V.1"][1]
 
 
+def test_a_neutral_lysine_keeps_its_peptide_bonds(small_protein, tmp_path):
+    """OpenMM's PDB reader neither bonds LYN nor renames it, so the chain used to break there."""
+    result = _prep(small_protein, tmp_path / "ph12", ph=12.0)
+    names = [r.name for ch in gemmi.read_structure(str(result["paths"]["complex_pdb"]))[0] for r in ch]
+    assert "LYN" in names, "no neutral lysine at pH 12; the fixture or PROPKA changed, so pick another pH"
+    # Before the fix the LYN and the residue before it both came back without a template.
+    assert result["report"]["ff14sb"]["ok"] and not result["report"]["ff14sb"]["unexpected"]
+    assert result["checklist"].items["V.1"][0] == "PASS", result["checklist"].items["V.1"][1]
+
+
 # ------------------------------------------------------------------ input names
 def test_protonation_states_in_residue_names_are_undone():
     """Input already prepared elsewhere (HID/HIE/CYX) must not skip this tool's pH decision."""

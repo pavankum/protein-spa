@@ -41,10 +41,13 @@ AMBER_VARIANTS = {
     "CYX": "CYS", "CYM": "CYS",
 }
 CAPS = frozenset({"ACE", "NME", "NMA"})
-# Every residue name that stands for a standard amino acid -> that amino acid
-# (AMBER and CHARMM protonation names, and selenomethionine).
+# The two AMBER variant names OpenMM's PDB reader neither bonds nor renames, so a file carrying one
+# comes back with the chain broken at that residue. See validate.register_pdb_residues.
+PDB_UNREADABLE = {n: AMBER_VARIANTS[n] for n in ("LYN", "CYM")}
 # Names that only record a protonation state (AMBER and CHARMM); the parent residue is the same molecule.
 PROTONATION_VARIANTS = {**AMBER_VARIANTS, "HSD": "HIS", "HSE": "HIS", "HSP": "HIS"}
+# Every residue name that stands for a standard amino acid -> that amino acid
+# (AMBER and CHARMM protonation names, and selenomethionine).
 RESIDUE_PARENT = {**PROTONATION_VARIANTS, "MSE": "MET"}
 AMINO_NAMES = STANDARD_AA | frozenset(RESIDUE_PARENT)
 NUCLEIC = frozenset({"A", "C", "G", "U", "T", "DA", "DC", "DG", "DT", "DU", "ADE", "CYT", "GUA", "THY", "URA"})

@@ -188,19 +188,19 @@ their 44 re-refined structures). Decisions:
 
 ## 5. What is verified, and what is not
 
-**Verified on `98eb5f7` (the audit fixes):**
+**Verified on `main` with every fix in §6:**
 
 | Check | Result |
 |---|---|
-| `pytest -q` | **37 passed**, 2 min 22 s |
+| `pytest -q` | **38 passed**, 2 min 25 s |
 | `protein_spa/hackathon/merge-queue/tests/test-queue.sh` | **38 passed, 0 failed** |
 | `prep 9GNO --no-parametrize` | exit 0; **V.1 PASS** (every residue matched an ff14SB/TIP3P template), 7 caps placed, 12 review items |
 | `prep 1PPB --no-parametrize` | exit 0; the 49 insertion-code residues each get their own pKa (§6) |
 | `inspect 9GNO` with and without the settings file | Different results — see §7.1 |
 | `prep_input.json` parses as strict JSON | **No** — trailing comma, line 123 |
 
-**What those 37 cover.** `test_core.py` (14) is `protein_spa.viz`; `test_rerefine.py` (3) is the
-re-refinement step with stand-ins for Phenix; `test_prep.py` (11, added 2026-12-16) runs a 35-residue
+**What those 38 cover.** `test_core.py` (14) is `protein_spa.viz`; `test_rerefine.py` (3) is the
+re-refinement step with stand-ins for Phenix; `test_prep.py` (12, added 2026-12-16) runs a 35-residue
 protein through the pipeline end to end in about a second and pins each audit bug in §6. The pipeline is no
 longer untested, but everything past the force field check — solvation, ions, Interchange, the engine
 exports — still is (§8.1).
@@ -218,8 +218,8 @@ nothing about solvation or the engine exports.
 | **3ZOV** | **Now passes.** V.1 and V.6 PASS, charge −5, no clashes, 18 review items. The crash is gone | current |
 | **8J01** | **Now passes.** V.1 and V.6 PASS, charge −4, 17 review items (was 136). The ff14SB failure on Phe 34 is gone | current |
 | **PIAS1** | **Now passes.** V.1 and V.6 PASS, charge +13, 6 review items. The PROPKA path crash is gone | current |
-| **6HVI** (PFKFB3) | **Still fails V.1**, and the cause is now known: two neutral lysines (§7.3). Not the old "Arg 17" message, which was the same bug seen from a different residue | current |
-| **6V01** | **Still crashes**, in Spruce, before preparation starts: `OEPlaceHydrogens failed: … 'OD1 ASP 21 B' and 'OE1 GLU 32 B' too close 0.49` — two carboxylate oxygens overlap in the deposited file. Failing loudly here is correct (§4.5), but the message is raw OpenEye output, not a checked one | current |
+| **6HVI** (PFKFB3) | **Two faults, one cleared.** The neutral lysines are fixed (§6), and with `--no-loops` it passes V.1 with charge −2. The default run still fails, on the one residue PDBFixer builds into the gap at Val 16: it comes out with no hydrogens (§8.3) | current |
+| **6V01** | **Still crashes**, in Spruce, before preparation starts: `OEPlaceHydrogens failed: … 'OD1 ASP 21 B' and 'OE1 GLU 32 B' too close 0.49` — two carboxylate oxygens overlap in the deposited file. Failing loudly here is correct (§4.5), but the message is raw OpenEye output, not a checked one. `--backend openmm` is not a way round it: that run was stopped after 40 minutes, still in PDBFixer, having written nothing | current |
 
 The large generated files (Interchange JSON ≈ 64 MB, OpenMM XML, solvated system, GROMACS `.top`/`.gro`)
 are deliberately **not** committed; `protein_spa/tests/results/README.md` gives the command to regenerate.
@@ -280,6 +280,21 @@ finished and reported success:
 - **Phenix was given the whole machine's core count.** `os.cpu_count()` ignores the CPU affinity a cluster
   sets, so a two-core allocation asked for eight. `os.sched_getaffinity` is used where available.
 
+**Found by re-running the stalled structures, 2026-12-16.**
+
+- **A neutral lysine broke the chain when the file was read back.** OpenMM's PDB reader builds backbone
+  bonds from a table of residue names, and `LYN` and `CYM` are in neither that table nor its rename table
+  — unlike HID, HIE and HIP (read as HIS), ASH (ASP), GLH (GLU) and CYX (CYS), which all survive. So a
+  neutral lysine arrived with **no peptide bonds**, and neither it nor the residue before it matched an
+  ff14SB template. The symptom is the capping error in §7.3, pointing at an innocent residue. This was the
+  whole of 6HVI's long-standing V.1 failure; it is the only one of the five test structures with a `LYN`.
+  `validate.register_pdb_residues` now gives both names their parent's bond list, the way OpenMM's own
+  `Topology.loadBondDefinitions` is meant to be used. **The file keeps the AMBER name**, which matters
+  because tleap reads the protonation state off the name, while force fields match on the atom and bond
+  graph — the missing HZ1 is what makes the residue neutral. Writing `LYS` instead would have passed the
+  check and quietly handed tleap a charged lysine. Parametrization was never affected: it writes its PDB
+  through `parametrize._pdb_names`, which maps every variant to its parent first.
+
 ## 7. Traps
 
 ### 7.1 The bundled settings file is an example — give `--config` only when you mean it
@@ -310,17 +325,10 @@ group?` means a segment end was left uncapped or misnamed — not necessarily th
 When this appears, check which residue, and whether a cap was requested but not placed (the log says
 "could not be capped").
 
-**The message also appears when nothing is uncapped at all.** OpenMM's PDB *reader* builds backbone bonds
-from a table of residue names it knows, and `LYN` (neutral lysine) and `CYM` are not in it. Most AMBER
-variant names escape this because the reader renames them to a standard name first — HID, HIE and HIP all
-become HIS, ASH becomes ASP, GLH becomes GLU, CYX becomes CYS — but LYN and CYM have no such mapping, so
-they are read as unknown residues with no peptide bonds. The residue and the one before it then fail to
-match a template, and the error names whichever residue OpenMM reached first, by topology index, not by
-PDB number. That is the whole of 6HVI's V.1 failure: it is the only one of the five test structures with a
-LYN. Writing those two residues as `LYS` and `CYS` fixes it and **keeps the state**, because OpenMM matches
-templates on the atom and bond graph, not on the name — the missing HZ1 is what makes it neutral, so
-ff14SB still picks its LYN template (verified: 6HVI then passes V.1 with charge −2, the two lysines
-neutral). Do not "fix" this by charging the lysines.
+**The message also appears when nothing is uncapped at all** — see the `LYN` entry in §6. The error names
+whichever residue OpenMM reached first, **by topology index, not by PDB number**, so the residue it blames
+is usually not the residue at fault. 6HVI's old "Arg 17" and its later "residue 36 (ARG)" were the same
+two neutral lysines, 30 residues away, seen through different runs.
 
 ### 7.4 Other things that will bite
 - Mol\* needs `'unsafe-eval'` in the CSP; without it the viewer never starts.
@@ -337,19 +345,27 @@ neutral). Do not "fix" this by charging the lysines.
 1. **Extend `test_prep.py` past the force field check.** It now runs a 35-residue protein end to end in
    about a second, but with `parametrize=False`: solvation, ion counts, the Interchange round-trip and the
    GROMACS/Amber/LAMMPS exports still have no test, and the export bug in task 3 is one of them.
-2. **Write `LYN` as `LYS` and `CYM` as `CYS` in the PDB files** (§7.3). One place in the PDB-writing path;
-   the atoms already carry the state, so nothing is lost, and it clears 6HVI's V.1 failure. The mmCIF
-   should keep the real name, as it does for five-character ligand codes (§7.2). Needs a test with a
-   neutral lysine mid-chain — `test_prep.py` has the fixture for it.
-3. **Fix the GROMACS export failure** seen on 9GNO (`1 validation error for GROMACSAtom`).
-4. **Membrane detection** reads the title and keywords only; 8J01 is a channel and may not be recognised.
+2. **Look at [openff-pablo](https://openff-pablo.readthedocs.io/) for the parametrization path.**
+   `parametrize.py` has to call `_pdb_names` before `Topology.from_pdb`, because the toolkit's loader
+   wants standard residue names; that is why the AMBER names never reach Interchange. Pablo loads a PDB
+   against a residue library you can extend, so the variants and any modified residue could keep their
+   own names all the way through, instead of being renamed and matched by graph. It would be a new
+   dependency, so weigh it against what the rename actually costs us today, which may be nothing.
+3. **A PDBFixer-built loop residue gets no hydrogens.** On 6HVI the one residue built into the gap at
+   Val 16 is written `N CA C O CB CG OD1 OD2` while every neighbour is complete, so it matches no ff14SB
+   template and V.1 fails. Hydrogens are added at `pipeline.py:420`, well after loops are built at
+   `pipeline.py:359`, so the ordering is right and the built residue is being skipped — look first at the
+   bypass list in `build_spruce._add_ligand`/`add_hydrogens`, which excludes anything Spruce reads as a
+   HETATM. Reproduce with `prep 6HVI --no-parametrize`; `--no-loops` avoids it and passes.
+4. **Fix the GROMACS export failure** seen on 9GNO (`1 validation error for GROMACSAtom`).
+5. **Membrane detection** reads the title and keywords only; 8J01 is a channel and may not be recognised.
    A lipid-aware or annotation-based check would be better.
-5. **Salt for highly charged solutes** — `parametrize.ion_counts` already implements `neutralize`,
+6. **Salt for highly charged solutes** — `parametrize.ion_counts` already implements `neutralize`,
    `neutralize_inclusive` and `sltcap`, but the CLI exposes only the first and third. This is the hook for
    the `kpnb1-prep` challenge (1O6O, charge ≈ −19).
-6. **Ligand protonation visualisation** — the CDK2 challenge asks for a way to *see* protomers before
+7. **Ligand protonation visualisation** — the CDK2 challenge asks for a way to *see* protomers before
    accepting them; `protein_spa/viz` is the natural home.
-7. `mmCIF` input for the viewer, and a per-finding "render preview" button in the triage list.
+8. `mmCIF` input for the viewer, and a per-finding "render preview" button in the triage list.
 
 ## 9. Working agreements with the repo owner
 
